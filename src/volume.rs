@@ -37,14 +37,18 @@ type Cache = HashMap<PathBuf, Entry>;
 fn cached(cache: &Cache, path: &Path, stamp: Stamp) -> Option<f32> {
     cache.get(path).filter(|e| e.stamp == stamp && e.gain.is_finite() && (0.0..=16.).contains(&e.gain)).map(|e| e.gain)
 }
+enum Work {
+    Tracks(Vec<PathBuf>),
+    Finish(mpsc::Sender<()>),
+}
 pub(crate) struct Volume {
     cache: Arc<Mutex<Cache>>,
-    tx: mpsc::Sender<Vec<PathBuf>>,
+    tx: mpsc::Sender<Work>,
     on: Arc<AtomicBool>,
 }
 impl Volume {
     pub fn new(file: PathBuf) -> Self {
-        let (tx, rx) = mpsc::channel::<Vec<PathBuf>>();
+        let (tx, rx) = mpsc::channel::<Work>();
         let cache = Arc::new(Mutex::new(library::load::<Cache>(&file).unwrap_or_default()));
         let on = Arc::new(AtomicBool::new(false));
         let (data, active) = (cache.clone(), on.clone());
@@ -57,7 +61,17 @@ impl Volume {
                 }
                 let mut last = Instant::now();
                 let mut dirty = false;
-                for paths in rx {
+                for work in rx {
+                    let paths = match work {
+                        Work::Tracks(v) => v,
+                        Work::Finish(done) => {
+                            if dirty {
+                                let _ = library::store(&file, &*data.lock().unwrap());
+                            }
+                            let _ = done.send(());
+                            return;
+                        }
+                    };
                     for p in paths {
                         if !active.load(Relaxed) {
                             break;
@@ -89,12 +103,16 @@ impl Volume {
             .expect("volume");
         Self { cache, tx, on }
     }
+    pub fn finish(&self, done: mpsc::Sender<()>) {
+        self.enable(false);
+        let _ = self.tx.send(Work::Finish(done));
+    }
     pub fn enable(&self, on: bool) {
         self.on.store(on, Relaxed)
     }
     pub fn queue(&self, paths: Vec<PathBuf>) {
         if self.on.load(Relaxed) && !paths.is_empty() {
-            let _ = self.tx.send(paths);
+            let _ = self.tx.send(Work::Tracks(paths));
         }
     }
     /// Lido só no início, nunca no callback de áudio nem ao buscar outra posição.

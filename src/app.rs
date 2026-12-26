@@ -96,6 +96,7 @@ pub struct App {
     dir: PathBuf,
     prefs: Prefs,
     lib: Library,
+    update_notice: Option<String>,
     updates: lume::updates::Updates,
     lists: lists::Lists,
     engine: Engine,
@@ -306,6 +307,7 @@ impl App {
             was_max: false,
             old_volume: 0.7,
             tint: hue().ember,
+            update_notice: None,
             updates: lume::updates::Updates::new(&dir),
             lists: lists::Lists::new(&dir),
             dir,
@@ -320,6 +322,9 @@ impl App {
             live,
         };
         app.apply();
+        if app.prefs.startup && !system::startup(true, mute) {
+            app.say(&ctx, tr("Não foi possível atualizar o início com o Windows"))
+        }
         if app.prefs.welcomed && !app.prefs.folders.is_empty() {
             app.start_scan(&ctx, true)
         }
@@ -384,6 +389,10 @@ impl App {
         } else {
             panic!("tema desconhecido: {s}")
         }
+    }
+    #[cfg(feature = "roteiro")]
+    pub fn test_timer(&mut self, ctx: &Context, secs: f32) {
+        self.set_sleep(ctx, Sleep::At(Instant::now() + Duration::from_secs_f32(secs)))
     }
     #[cfg(feature = "roteiro")]
     pub fn heard(&self) -> f32 {
@@ -1225,12 +1234,14 @@ impl App {
     #[allow(clippy::too_many_arguments)]
     fn queue_row(&self, ui: &Ui, q: Rect, n: usize, at: usize, art: Option<(TextureId, Vec2)>, name: &str, who: &str, secs: f32, moving: bool) -> bool {
         let on = n == at;
+        // Em uma playlist não há faixas passadas na fila.
+        let past = at != usize::MAX && n < at;
         let a = d::hit(ui, q, &trf("Tocar {}", &[&name]), n);
         let k = d::hover(ui, &a);
         if look().rows != Rows::Cozy {
             let over = a.hovered() || a.has_focus();
             let keep = if look().rows == Rows::Tight || ui.rect_contains_pointer(q) { 106. } else { 60. };
-            shelf::slip(ui, q, &shelf::Slip { number: n + 1, art, own: name, name, sub: who, album: "", secs, on, live: moving, over, k, off: n < at, keep });
+            shelf::slip(ui, q, &shelf::Slip { number: n + 1, art, own: name, name, sub: who, album: "", secs, on, live: moving, over, k, off: past, keep });
             return a.clicked();
         }
         d::fill(ui, q.shrink(1.), 9, hue().veil(if on { 17. } else { 12. * k }));
@@ -1250,7 +1261,7 @@ impl App {
             bold(14.5),
             if on {
                 hue().ember
-            } else if n < at {
+            } else if past {
                 hue().sub
             } else {
                 hue().text
@@ -1650,11 +1661,11 @@ impl lume::window::App for App {
     fn logic(&mut self, ctx: &Context, window: &Window) {
         self.poll(ctx);
         if let Some(message) = self.updates.poll(ctx, self.prefs.updates) {
-            self.say(ctx, message)
+            self.update_notice = Some(message)
         }
         self.tick_extras(ctx);
         self.web.keep_up(window);
-        if window.is_minimized() == Some(true) {
+        if window.is_minimized() == Some(true) || window.is_visible() == Some(false) {
             self.unseen()
         }
         // Relógio próprio: o da tela não anda com a janela minimizada.
@@ -1669,6 +1680,12 @@ impl lume::window::App for App {
     fn ui(&mut self, root: &mut Ui, _: &Window) {
         let ctx = root.ctx().clone();
         self.shortcuts(&ctx);
+        if !self.mini
+            && !matches!(self.page, Page::Welcome | Page::Now | Page::Login)
+            && let Some(message) = self.update_notice.take()
+        {
+            self.say(&ctx, message)
+        }
         if self.web.on && ctx.input(|i| i.pointer.any_pressed()) {
             self.web.unfocus()
         }
@@ -1724,10 +1741,27 @@ impl lume::window::App for App {
         self.player_art.clear();
         self.skin.reload()
     }
+    fn tray_enabled(&self) -> bool {
+        self.prefs.tray
+    }
+    fn tray_action(&mut self, a: lume::tray::Action) {
+        use lume::tray::Action;
+        // Comandos da bandeja nunca são encaminhados a sessões de outros aplicativos.
+        if self.remote.chosen.is_some() {
+            return;
+        }
+        match a {
+            Action::Toggle => self.toggle(),
+            Action::Next => self.skip(true),
+            Action::Prev => self.skip(false),
+            _ => {}
+        }
+    }
     fn on_exit(&mut self) {
         self.lists.retry();
-        if self.dirty || self.mute {
+        if self.dirty || self.mute || self.prefs.tray {
             self.save()
         }
+        self.engine.finish()
     }
 }

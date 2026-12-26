@@ -10,7 +10,7 @@ use windows::{
         System::Threading::CreateMutexW,
         UI::{
             Shell::{SetCurrentProcessExplicitAppUserModelID, ShellExecuteW},
-            WindowsAndMessaging::{FindWindowW, MB_ICONERROR, MessageBoxW, SW_RESTORE, SW_SHOWNORMAL, SetForegroundWindow, ShowWindow},
+            WindowsAndMessaging::{MB_ICONERROR, MessageBoxW, SW_SHOWNORMAL},
         },
     },
     core::{HSTRING, w},
@@ -21,18 +21,74 @@ pub fn identify() {
 }
 
 /// Falso quando já há um Lume aberto; nesse caso, traz a janela dele para a frente.
-pub fn only_one() -> bool {
+pub fn only_one(test: Option<&Path>) -> bool {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let mut key = String::from("LumePlayerAberto");
+    if let Some(profile) = test {
+        let mut hash = DefaultHasher::new();
+        profile.hash(&mut hash);
+        key += &format!("Teste{}", hash.finish())
+    }
     unsafe {
-        let m = CreateMutexW(None, false, w!("Local\\LumePlayerAberto"));
-        if m.is_ok() && GetLastError() == ERROR_ALREADY_EXISTS {
-            if let Ok(h) = FindWindowW(w!("Window Class"), w!("Lume")) {
-                let _ = ShowWindow(h, SW_RESTORE);
-                let _ = SetForegroundWindow(h);
+        let m = CreateMutexW(None, false, &HSTRING::from(format!("Local\\{key}")));
+        let existing = m.is_ok() && GetLastError() == ERROR_ALREADY_EXISTS;
+        crate::tray::instance(HSTRING::from(key), existing);
+        !existing
+    }
+}
+
+const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
+fn set_run(key: &str, name: &str, exe: Option<&Path>) -> bool {
+    use std::os::windows::ffi::OsStrExt;
+    use windows::Win32::{
+        Foundation::{ERROR_FILE_NOT_FOUND, ERROR_SUCCESS},
+        System::Registry::*,
+    };
+    let (key, name) = (HSTRING::from(key), HSTRING::from(name));
+    unsafe {
+        if let Some(path) = exe {
+            let data: Vec<u16> = std::iter::once(34).chain(path.as_os_str().encode_wide()).chain([34, 0]).collect();
+            let mut h = HKEY::default();
+            if RegCreateKeyW(HKEY_CURRENT_USER, &key, &mut h) != ERROR_SUCCESS {
+                return false;
             }
-            return false;
+            let bytes = std::slice::from_raw_parts(data.as_ptr().cast(), data.len() * 2);
+            let result = RegSetValueExW(h, &name, None, REG_SZ, Some(bytes));
+            let _ = RegCloseKey(h);
+            result == ERROR_SUCCESS
+        } else {
+            matches!(RegDeleteKeyValueW(HKEY_CURRENT_USER, &key, &name), ERROR_SUCCESS | ERROR_FILE_NOT_FOUND)
         }
-        std::mem::forget(m);
-        true
+    }
+}
+pub fn startup(on: bool, mute: bool) -> bool {
+    if mute {
+        return true;
+    }
+    if on { std::env::current_exe().is_ok_and(|path| set_run(RUN, "Lume.Player", Some(&path))) } else { set_run(RUN, "Lume.Player", None) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn per_user_path_moves_and_disables() {
+        use windows::Win32::{Foundation::ERROR_SUCCESS, System::Registry::*};
+        // Valor temporário fora de Run. Nem uma falha do teste habilita o início automático.
+        let key = "Software";
+        let name = format!("LumeTeste-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos());
+        let read = || unsafe {
+            let mut buf = [0u16; 512];
+            let mut len = size_of_val(&buf) as u32;
+            (RegGetValueW(HKEY_CURRENT_USER, &HSTRING::from(key), &HSTRING::from(&name), RRF_RT_REG_SZ, None, Some(buf.as_mut_ptr().cast()), Some(&mut len)) == ERROR_SUCCESS).then(|| String::from_utf16_lossy(&buf[..len as usize / 2 - 1]))
+        };
+        assert!(read().is_none());
+        for p in [r"C:\Pasta antiga\Lume.exe", r"D:\Música\Lume.exe"] {
+            assert!(set_run(key, &name, Some(Path::new(p))));
+            assert_eq!(read(), Some(format!("\"{p}\"")))
+        }
+        assert!(set_run(key, &name, None));
+        assert_eq!(read(), None);
     }
 }
 

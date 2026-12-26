@@ -16,6 +16,7 @@ pub struct Play {
     sleeping: bool,
     cost: Vec<f32>,
     hwnd: isize,
+    blank: Option<wry::WebView>,
     /// Tempo inventado da gravação quadro a quadro e quem recebe as imagens.
     clock: Option<f64>,
     reel: Arc<std::sync::Mutex<Option<std::process::Child>>>,
@@ -23,11 +24,21 @@ pub struct Play {
 impl Play {
     pub fn new(app: App, s: Option<String>) -> Self {
         let steps = s.unwrap_or_default().split(';').filter(|x| !x.is_empty()).map(|x| x.split_once(':').map(|(a, b)| (a.to_owned(), b.to_owned())).unwrap_or((x.to_owned(), String::new()))).collect();
-        Self { app, steps, at: 0, until: 0., phase: 0, saving: Default::default(), sleeping: false, cost: vec![], hwnd: 0, clock: None, reel: Default::default() }
+        Self { app, steps, at: 0, until: 0., phase: 0, saving: Default::default(), sleeping: false, cost: vec![], hwnd: 0, blank: None, clock: None, reel: Default::default() }
     }
 }
 impl lume::window::App for Play {
     fn logic(&mut self, ctx: &Context, w: &lume::window::Window) {
+        if self.blank.is_none()
+            && let Some(dir) = std::env::var_os("LUME_TESTE_WEBVIEW_VAZIA")
+        {
+            let mut profile = wry::WebContext::new(Some(dir.into()));
+            self.blank = Some(wry::WebViewBuilder::new_with_web_context(&mut profile).with_url("about:blank").with_visible(false).build_as_child(w).expect("WebView2 de teste"));
+        }
+        if self.sleeping {
+            let left = (self.until - ctx.input(|i| i.time)).max(0.);
+            ctx.request_repaint_after(std::time::Duration::from_secs_f64(left + 0.01))
+        }
         self.app.logic(ctx, w)
     }
     fn ui(&mut self, ui: &mut Ui, f: &lume::window::Window) {
@@ -41,6 +52,12 @@ impl lume::window::App for Play {
     }
     fn repaint_all(&mut self, ctx: &Context) {
         self.app.repaint_all(ctx)
+    }
+    fn tray_enabled(&self) -> bool {
+        self.app.tray_enabled() && self.at < self.steps.len()
+    }
+    fn tray_action(&mut self, a: lume::tray::Action) {
+        self.app.tray_action(a)
     }
     fn on_exit(&mut self) {
         self.app.on_exit()
@@ -168,6 +185,8 @@ impl lume::window::App for Play {
                 eprintln!("marca {v}: {:.4}", self.app.heard());
                 self.app.dress(&v)
             }
+            "timer" => self.app.test_timer(ctx, nums[0]),
+            "fechar" => ctx.send_viewport_cmd(ViewportCommand::Close),
             "placa" => lume::window::LOSE.store(true, Relaxed),
             "minimiza" => ctx.send_viewport_cmd(ViewportCommand::Minimized(true)),
             "medida" => ctx.input(|i| {

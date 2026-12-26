@@ -1,5 +1,8 @@
 //! A janela do Lume: recebe os eventos do Windows, chama as telas e manda desenhar.
-use crate::gpu::Gpu;
+use crate::{
+    gpu::Gpu,
+    tray::{Action, Tray},
+};
 use egui::{Context, RawInput, TexturesDelta, Ui, ViewportBuilder, ViewportId, ViewportInfo};
 use egui_winit::{
     ActionRequested, State, accesskit_winit,
@@ -27,10 +30,15 @@ pub trait App {
     /// A placa de vídeo reiniciou e as imagens carregadas se perderam.
     fn repaint_all(&mut self, _: &Context) {}
     fn on_exit(&mut self) {}
+    fn tray_enabled(&self) -> bool {
+        false
+    }
+    fn tray_action(&mut self, _: Action) {}
 }
 enum Wake {
     /// Redesenhar em tal hora, pedido durante tal quadro.
     Paint(Instant, u64),
+    Tray(Action),
     Access(accesskit_winit::Event),
 }
 impl From<accesskit_winit::Event> for Wake {
@@ -54,6 +62,8 @@ struct Live {
     delta: TexturesDelta,
     side: usize,
     shown: bool,
+    hidden: bool,
+    tray: Tray,
     window: Window,
 }
 struct Main {
@@ -111,7 +121,11 @@ impl Main {
         let mut info = ViewportInfo::default();
         egui_winit::update_viewport_info(&mut info, &self.ctx, &window, true);
         let app = make(&self.ctx);
-        self.live = Some(Live { app, gpu: Some(gpu), state, info, asked: vec![], kept: None, delta: Default::default(), side, shown: false, window });
+        let proxy = self.proxy.clone();
+        let tray = Tray::new(hwnd(&window), move |a| {
+            let _ = proxy.send_event(Wake::Tray(a));
+        });
+        self.live = Some(Live { tray, hidden: false, app, gpu: Some(gpu), state, info, asked: vec![], kept: None, delta: Default::default(), side, shown: false, window });
         self.next = Some(Instant::now());
         Ok(())
     }
@@ -130,9 +144,11 @@ impl Main {
             raw = k
         }
         l.info.events.clear();
-        if l.info.minimized == Some(true) {
+        if l.hidden || l.info.minimized == Some(true) {
             let o = ctx.run_logic(&raw, |c| l.app.logic(c, &l.window));
-            l.kept = Some(raw);
+            if !l.hidden {
+                l.kept = Some(raw);
+            }
             l.state.handle_platform_output(&l.window, o.platform_output);
             for (_, c) in o.viewport_commands {
                 egui_winit::process_viewport_commands(ctx, &mut l.info, c, &l.window, &mut l.asked)
@@ -181,12 +197,43 @@ impl Main {
                 self.next = Some(Instant::now())
             }
         }
-        if l.info.close_requested() || self.error.is_some() {
+        l.tray.sync(l.app.tray_enabled(), ctx);
+        if self.error.is_some() {
             events.exit()
+        } else if l.info.close_requested() {
+            l.close(events, ctx)
+        } else if l.hidden && !l.app.tray_enabled() {
+            l.restore();
+            self.next = Some(Instant::now())
         }
     }
 }
 impl Live {
+    fn close(&mut self, events: &ActiveEventLoop, ctx: &Context) {
+        self.info.events.clear();
+        if self.app.tray_enabled() {
+            // Não deixa uma janela inacessível se o Explorer estiver indisponível.
+            if self.tray.sync(true, ctx) {
+                self.hidden = true;
+                self.kept = None;
+                self.window.set_visible(false);
+                ctx.request_repaint();
+            } else if !self.hidden {
+                events.exit()
+            }
+        } else {
+            events.exit()
+        }
+    }
+    fn restore(&mut self) {
+        self.hidden = false;
+        self.window.set_visible(true);
+        if self.window.is_minimized() == Some(true) {
+            self.window.set_minimized(false)
+        }
+        self.window.focus_window();
+        self.window.request_redraw()
+    }
     fn renew(&mut self, ctx: &Context) -> Result<(), String> {
         let mut last = String::new();
         // O antigo ainda é dono da janela: sai antes de o novo entrar.
@@ -220,7 +267,7 @@ impl ApplicationHandler<Wake> for Main {
         }
     }
     fn new_events(&mut self, _: &ActiveEventLoop, _: StartCause) {}
-    fn user_event(&mut self, _: &ActiveEventLoop, e: Wake) {
+    fn user_event(&mut self, events: &ActiveEventLoop, e: Wake) {
         match e {
             Wake::Paint(at, pass) => {
                 // Um pedido feito antes do último quadro já foi atendido por ele.
@@ -228,6 +275,16 @@ impl ApplicationHandler<Wake> for Main {
                 if now == pass || now == pass + 1 {
                     self.next = Some(self.next.map_or(at, |n| n.min(at)))
                 }
+            }
+            Wake::Tray(action) => {
+                let Some(l) = &mut self.live else { return };
+                match action {
+                    Action::Exit => return events.exit(),
+                    Action::Open => l.restore(),
+                    Action::Restart => l.tray.restart(),
+                    a => l.app.tray_action(a),
+                }
+                self.next = Some(Instant::now())
             }
             Wake::Access(e) => {
                 let Some(l) = &mut self.live else { return };
@@ -243,7 +300,11 @@ impl ApplicationHandler<Wake> for Main {
     fn window_event(&mut self, events: &ActiveEventLoop, _: WindowId, e: WindowEvent) {
         let Some(l) = &mut self.live else { return };
         match e {
-            WindowEvent::CloseRequested => return events.exit(),
+            WindowEvent::CloseRequested => {
+                l.close(events, &self.ctx);
+                self.next = Some(Instant::now());
+                return;
+            }
             WindowEvent::RedrawRequested => return self.frame(events),
             _ => {}
         }
@@ -262,7 +323,7 @@ impl ApplicationHandler<Wake> for Main {
             && let Some(l) = &self.live
         {
             // O Windows não pede desenho de janela minimizada, e a primeira ainda está escondida.
-            if !l.shown || l.window.is_minimized() == Some(true) {
+            if !l.shown || l.hidden || l.window.is_minimized() == Some(true) {
                 self.frame(events)
             } else {
                 self.next = None;

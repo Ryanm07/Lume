@@ -18,6 +18,7 @@ pub mod scene;
 pub mod system;
 pub mod tags;
 pub mod theme;
+pub mod tray;
 pub mod tube;
 pub mod updates;
 mod volume;

@@ -21,6 +21,14 @@ Player de música para Windows, feito em Rust. Toca o que está no seu PC, acomp
 - **7 idiomas:** português do Brasil e de Portugal, inglês, espanhol, francês, chinês e japonês. Muda em **Ajustes > Idioma**. As traduções ficam em `src/lang.tsv`, uma linha por texto; ainda sem revisão de nativos, então correções são bem-vindas.
 - **Leve:** a tela é desenhada direto pelo Direct3D, sem navegador. O WebView2 só entra quando você usa o YouTube Music.
 
+## Novidades da 1.3.0
+
+- **Playlists do PC.** Em **Playlists**, crie, renomeie e exclua listas com confirmação. Adicione arquivos pelo botão, arrastando para a lista ou clicando com o botão direito em uma música. Arraste a alça à esquerda de uma faixa para mudar a ordem. Use **Tocar** ou **Embaralhar**. Remover uma faixa preserva o arquivo.
+- **M3U e M3U8.** Os caminhos relativos partem da pasta da lista. A exportação usa UTF-8 e grava caminhos relativos quando os arquivos estão na mesma unidade. O Lume também lê M3U antigo em Windows-1252. Faixas ausentes continuam na lista e voltam a ficar disponíveis quando o disco é reconectado. Abra a lista para conferir.
+- **Ajustes > Som > Igualar volume.** Ligado por padrão para músicas do PC. O Lume lê ReplayGain e, quando falta, analisa uma faixa por vez em baixa prioridade. O resultado fica no perfil e passa a valer na próxima reprodução. A proteção de picos atua depois do equalizador e da mistura. Desligue para usar o áudio da 1.2.2.
+- **Ajustes > Sobre.** O aviso automático de versões vem desligado. **Verificar agora** e o aviso compartilham uma consulta a cada 24 horas, incluindo betas. O botão da versão abre a página de releases. O Lume não baixa nem instala atualizações.
+- **Ajustes > Avançado.** **Continuar tocando ao fechar** mantém o Lume perto do relógio, com controles de reprodução, **Abrir** e **Sair**. Abrir o executável de novo restaura a janela. **Abrir com o Windows** vale só para o usuário atual. Se mover a pasta, abra o Lume no novo local para atualizar o caminho. As duas opções vêm desligadas.
+
 ## Temas
 
 São 12 prontos: Brasa, Vitrola, Fita, Neon, Vidro, Revista, Bloco, Terminal, Cartaz, Hi-Fi, Polaroid e Espaço. No Polaroid dá para estourar as bolhas; no Espaço, clicar no céu solta um cometa.
@@ -66,17 +74,18 @@ cargo test --lib
 
 ## Privacidade
 
-O Lume não tem servidor, conta própria nem coleta de uso. Biblioteca, ajustes e capas ficam em `%LOCALAPPDATA%\Lume\player`. Seus arquivos de música nunca são enviados.
+O Lume não tem servidor, conta própria nem coleta de uso. Biblioteca, ajustes, capas, playlists e medições de volume ficam em `%LOCALAPPDATA%\Lume\player`. Seus arquivos de música nunca são enviados.
 
 | Recurso | Para onde vai | O que é enviado |
 | --- | --- | --- |
 | Letra no tempo | LRCLIB | artista, título e duração |
 | Capas que faltam | MusicBrainz e Cover Art Archive | artista e álbum, ou título |
 | Fotos dos artistas | YouTube Music, sem a sua conta | nome dos artistas |
+| Verificação de versões | GitHub Releases | pedido da lista de versões públicas do Lume, sem dados da biblioteca nem da conta |
 | Perfil do Discord | o Discord aberto no seu PC | a música que está tocando |
 | YouTube Music | Google | suas buscas e o que você toca de lá, como no site |
 
-Todos vêm desligados. A lista também aparece em **Ajustes > Sobre**.
+As consultas automáticas vêm desligadas. A lista também aparece em **Ajustes > Sobre**. Playlists e análise de volume funcionam localmente. A inicialização usa o valor `Lume.Player` em `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, removido ao desligar a opção.
 
 ## Aviso sobre o YouTube Music
 

@@ -569,6 +569,18 @@ impl App {
         })
     }
     fn set_extra(&mut self, f: &mut Form) {
+        if f.switch(tr("Continuar tocando ao fechar"), tr("O Lume fica perto do relógio. Para encerrar, escolha Sair no menu do ícone."), self.prefs.tray) {
+            self.prefs.tray = !self.prefs.tray;
+            self.dirty = true
+        }
+        if f.switch(tr("Abrir com o Windows"), tr("Só para o seu usuário, ao entrar no Windows."), self.prefs.startup) {
+            if system::startup(!self.prefs.startup, self.mute) {
+                self.prefs.startup = !self.prefs.startup;
+                self.save()
+            } else {
+                self.say(f.ui.ctx(), tr("Não foi possível atualizar o início com o Windows"))
+            }
+        }
         if f.switch(tr("Controlar outros players"), tr("Lê pelo Windows o que toca no Spotify e em outros players. Não pede login."), self.prefs.other_players) {
             self.prefs.other_players = !self.prefs.other_players;
             self.leave_remote(false);
@@ -588,6 +600,10 @@ impl App {
         if f.button(tr("Voltar aos ajustes de fábrica"), tr("Tema, som, atalhos e o resto destas telas. Músicas, pastas, curtidas e conta ficam como estão."), if sure { tr("Confirmar") } else { tr("Restaurar") }, sure) {
             if sure {
                 self.reset = None;
+                if self.prefs.startup && !system::startup(false, self.mute) {
+                    self.say(f.ui.ctx(), tr("Não foi possível atualizar o início com o Windows"));
+                    return;
+                }
                 self.factory();
                 self.say(f.ui.ctx(), tr("Ajustes de fábrica de volta"))
             } else {

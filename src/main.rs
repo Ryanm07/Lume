@@ -22,7 +22,7 @@ fn main() {
     }
     lume::system::identify();
     // Nos testes mudos várias cópias podem conviver com o Lume da pessoa.
-    if !mute && !lume::system::only_one() {
+    if !lume::system::only_one(mute.then_some(profile.as_path())) {
         return;
     }
     let mut window = egui::ViewportBuilder::default().with_title("Lume").with_inner_size([1180., 780.]).with_min_inner_size([860., 580.]).with_icon(icon());

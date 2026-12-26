@@ -41,6 +41,7 @@ pub enum Cmd {
     Volume(f32),
     Normalize(bool),
     Analyze(Vec<PathBuf>),
+    Finish(Sender<()>),
     Shuffle(bool),
     Repeat(Repeat),
     Output(String, bool),
@@ -498,6 +499,7 @@ impl Core {
             Cmd::Next => self.step(true, false),
             Cmd::Prev => self.step(false, false),
             Cmd::Seek(t) => self.seek(t),
+            Cmd::Finish(done) => self.analysis.finish(done),
             Cmd::Analyze(paths) => self.analysis.queue(paths),
             Cmd::Normalize(on) => {
                 if self.normalize != on {
@@ -668,6 +670,12 @@ impl Engine {
     }
     pub fn send(&self, c: Cmd) {
         let _ = self.tx.send(c);
+    }
+    /// Na saída, guarda as análises já prontas sem esperar por um disco que ficou indisponível.
+    pub fn finish(&self) {
+        let (tx, rx) = mpsc::channel();
+        self.send(Cmd::Finish(tx));
+        let _ = rx.recv_timeout(Duration::from_millis(750));
     }
     pub fn sender(&self) -> Sender<Cmd> {
         self.tx.clone()

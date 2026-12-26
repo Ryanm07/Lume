@@ -49,6 +49,8 @@ pub struct Prefs {
     pub looks: Vec<Look>,
     /// Esconder e pular músicas marcadas como explícitas.
     pub clean: bool,
+    pub tray: bool,
+    pub startup: bool,
     pub updates: bool,
     pub normalize: bool,
     pub eq: bool,
@@ -149,6 +151,8 @@ impl Default for Prefs {
             look: Look::default(),
             looks: vec![],
             clean: false,
+            tray: false,
+            startup: false,
             updates: false,
             normalize: true,
             eq: false,
@@ -384,7 +388,7 @@ mod tests {
         assert_eq!((p.volume, p.effects, p.fade, p.look.round, p.looks[0].round), (0.63, 1, 3, 100, 43));
         assert_eq!(p.looks[0].name, "Personalizado");
         assert_eq!(p.keys["mini"], "Ctrl+M");
-        assert!(!p.updates);
+        assert!(!p.updates && !p.tray && !p.startup);
     }
     #[test]
     fn a_broken_field_does_not_take_the_rest() {
