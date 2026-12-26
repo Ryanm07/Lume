@@ -37,8 +37,8 @@ As músicas, os artistas e as capas das fotos são inventados.
 
 ## Instalar
 
-1. Baixe o `Lume.exe` na página de versões (Releases). O `TERCEIROS.txt`, com as licenças, vem junto.
-2. Abra. Não tem instalador.
+1. Baixe o `.zip` na página de [versões](https://github.com/Ryanm07/Lume/releases) e extraia. As licenças vêm junto.
+2. Abra o `Lume.exe`. Não tem instalador.
 
 O programa não é assinado, então o Windows pode mostrar um aviso na primeira vez. Se preferir, compile você mesmo com os passos abaixo.
 

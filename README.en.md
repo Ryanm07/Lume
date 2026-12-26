@@ -24,7 +24,7 @@ The songs, artists and covers in the screenshots are made up.
 
 ## Install
 
-Download `Lume.exe` from Releases and open it. There is no installer. The program is not signed, so Windows may show a warning the first time. You can also build it yourself with [Rust](https://rustup.rs) and the Microsoft C++ tools:
+Download the `.zip` from [Releases](https://github.com/Ryanm07/Lume/releases), extract it and open `Lume.exe`. There is no installer. The program is not signed, so Windows may show a warning the first time. You can also build it yourself with [Rust](https://rustup.rs) and the Microsoft C++ tools:
 
 ```powershell
 cargo run --release
