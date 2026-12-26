@@ -49,6 +49,7 @@ pub struct Prefs {
     pub looks: Vec<Look>,
     /// Esconder e pular músicas marcadas como explícitas.
     pub clean: bool,
+    pub normalize: bool,
     pub eq: bool,
     pub bands: Vec<f32>,
     /// Equalizador também no player do YouTube.
@@ -147,6 +148,7 @@ impl Default for Prefs {
             look: Look::default(),
             looks: vec![],
             clean: false,
+            normalize: true,
             eq: false,
             bands: vec![0.; 10],
             eq_tube: false,
@@ -371,6 +373,15 @@ mod tests {
     use crate::tags::Meta;
     fn t(p: &str, artist: &str, album: &str, group: Group, twin: bool) -> Track {
         Track { meta: Meta { path: p.into(), artist: artist.into(), album: album.into(), title: p.into(), ..Default::default() }, group, why: String::new(), twin }
+    }
+    #[test]
+    fn reads_122_profile() {
+        let json = serde_json::json!({"welcomed":true,"lang":"pt-BR","folders":["D:\\Música"],"likes":["D:\\Música\\Ação.mp3"],"effects":1,"volume":0.63,"fade":3,"look":{"name":"Brasa","round":100},"looks":[{"name":"Personalizado","round":43}],"keys":{"mini":"Ctrl+M"}});
+        let p: Prefs = rescue(json);
+        assert!(p.welcomed && p.likes.contains(Path::new(r"D:\Música\Ação.mp3")));
+        assert_eq!((p.volume, p.effects, p.fade, p.look.round, p.looks[0].round), (0.63, 1, 3, 100, 43));
+        assert_eq!(p.looks[0].name, "Personalizado");
+        assert_eq!(p.keys["mini"], "Ctrl+M");
     }
     #[test]
     fn a_broken_field_does_not_take_the_rest() {

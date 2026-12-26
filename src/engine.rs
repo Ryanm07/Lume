@@ -39,6 +39,8 @@ pub enum Cmd {
     Prev,
     Seek(f32),
     Volume(f32),
+    Normalize(bool),
+    Analyze(Vec<PathBuf>),
     Shuffle(bool),
     Repeat(Repeat),
     Output(String, bool),
@@ -64,6 +66,8 @@ pub struct Now {
     pub started: u64,
     /// Duas músicas ao mesmo tempo, na passagem de uma para a outra.
     pub mixing: bool,
+    #[cfg(feature = "roteiro")]
+    pub track_gain: f32,
     /// Vai parar no fim desta música.
     pub last: bool,
 }
@@ -193,6 +197,10 @@ struct Core {
     repeat: Repeat,
     volume: f32,
     mute: bool,
+    normalize: bool,
+    analysis: crate::volume::Volume,
+    bus: Option<rodio::mixer::Mixer>,
+    track_gain: f32,
     device: String,
     original: bool,
     out: Option<(rodio::MixerDeviceSink, u32, String)>,
@@ -241,6 +249,7 @@ impl Core {
         self.player = None;
         self.old = None;
         self.out = None;
+        self.bus = None;
         let host = cpal::default_host();
         let named = if self.device.is_empty() { None } else { host.output_devices().ok().and_then(|mut l| l.find(|d| d.description().is_ok_and(|x| x.name() == self.device))) };
         let dev = named.or_else(|| host.default_output_device()).ok_or(tr("Nenhuma saída de som encontrada."))?;
@@ -256,10 +265,18 @@ impl Core {
         };
         sink.log_on_drop(false);
         self.broken.store(false, Relaxed);
+        if self.normalize {
+            let c = sink.config();
+            let (bus, mixed) = rodio::mixer::mixer(c.channel_count(), c.sample_rate());
+            // Mantém o mixer ligado mesmo entre duas músicas.
+            bus.add(rodio::source::Zero::new(c.channel_count(), c.sample_rate()));
+            sink.mixer().add(crate::volume::Protected::new(mixed));
+            self.bus = Some(bus);
+        }
         self.out = Some((sink, rate, self.device.clone()));
         Ok(())
     }
-    fn load(&mut self, from: f32, play: bool) -> Result<(), String> {
+    fn load(&mut self, from: f32, play: bool, resume: bool) -> Result<(), String> {
         let path = self.order.get(self.at).and_then(|i| self.queue.get(*i)).cloned().ok_or(tr("A fila está vazia."))?;
         let mut src = decode(&path)?;
         let rate = src.sample_rate().get();
@@ -275,12 +292,20 @@ impl Core {
         let channels = src.channels();
         self.open_output(rate)?;
         let out = self.out.as_ref().unwrap();
-        let player = rodio::Player::connect_new(out.0.mixer());
+        if !resume {
+            self.track_gain = if self.normalize { self.analysis.start(&path) } else { 1. };
+        }
+        let player = rodio::Player::connect_new(self.bus.as_ref().unwrap_or_else(|| out.0.mixer()));
         player.set_volume(if self.old.is_some() { 0. } else { self.gain() });
         if !play {
             player.pause()
         }
-        player.append(Tap::new(src, self.loud.clone(), self.eq.clone()));
+        let tap = Tap::new(src, self.loud.clone(), self.eq.clone());
+        if self.normalize {
+            player.append(tap.amplify(self.track_gain))
+        } else {
+            player.append(tap)
+        }
         let device_rate = out.0.config().sample_rate().get();
         let detail = format!(
             "{}{}  ·  {:.1} kHz  ·  {}{}",
@@ -296,6 +321,10 @@ impl Core {
         let mut n = self.now.lock().unwrap();
         n.path = Some(path);
         n.index = self.at;
+        #[cfg(feature = "roteiro")]
+        {
+            n.track_gain = self.track_gain;
+        }
         n.detail = detail;
         n.started = self.started;
         n.error = None;
@@ -309,7 +338,7 @@ impl Core {
     fn start(&mut self) {
         let mut last = String::new();
         for _ in 0..self.order.len().min(25) {
-            match self.load(0., true) {
+            match self.load(0., true, false) {
                 Ok(()) => {
                     if !last.is_empty() {
                         self.now.lock().unwrap().error = Some(last)
@@ -385,7 +414,7 @@ impl Core {
             // Fim da fila: fica pronta para tocar de novo desde o começo.
             self.at = 0;
             self.old = None;
-            if let Err(e) = self.load(0., false) {
+            if let Err(e) = self.load(0., false, false) {
                 self.player = None;
                 self.now.lock().unwrap().error = Some(e)
             }
@@ -403,7 +432,7 @@ impl Core {
         let play = self.player.as_ref().is_some_and(|p| !p.is_paused());
         let t = t.clamp(0., (self.secs - 0.2).max(0.));
         // Recarregar evita os decodificadores que não sabem voltar no meio da leitura.
-        if let Err(e) = self.load(t, play) {
+        if let Err(e) = self.load(t, play, true) {
             self.now.lock().unwrap().error = Some(e)
         } else {
             self.started -= 1;
@@ -419,6 +448,9 @@ impl Core {
             Cmd::Play(q, i) => {
                 if q.is_empty() {
                     return;
+                }
+                if self.normalize {
+                    self.analysis.queue(q.clone())
                 }
                 self.queue = q;
                 self.reorder(i.min(self.queue.len() - 1));
@@ -466,6 +498,27 @@ impl Core {
             Cmd::Next => self.step(true, false),
             Cmd::Prev => self.step(false, false),
             Cmd::Seek(t) => self.seek(t),
+            Cmd::Analyze(paths) => self.analysis.queue(paths),
+            Cmd::Normalize(on) => {
+                if self.normalize != on {
+                    self.normalize = on;
+                    self.analysis.enable(on);
+                    let play = self.player.as_ref().map(|p| !p.is_paused());
+                    let pos = self.pos();
+                    self.old = None;
+                    self.player = None;
+                    self.bus = None;
+                    self.out = None;
+                    if let Some(playing) = play {
+                        if let Err(e) = self.load(pos, playing, false) {
+                            self.now.lock().unwrap().error = Some(e)
+                        } else {
+                            self.started -= 1;
+                            self.now.lock().unwrap().started = self.started
+                        }
+                    }
+                }
+            }
             Cmd::Volume(v) => {
                 self.volume = v.clamp(0., 1.);
                 self.level()
@@ -528,7 +581,7 @@ impl Core {
                 // Fone desconectado: continua na saída que sobrou, em pausa.
                 self.device.clear();
                 let t = self.pos();
-                if let Err(e) = self.load(t, false) {
+                if let Err(e) = self.load(t, false, true) {
                     self.player = None;
                     self.now.lock().unwrap().error = Some(e)
                 } else {
@@ -540,7 +593,7 @@ impl Core {
                 if std::mem::take(&mut self.last) {
                     // A pessoa pediu para parar aqui: a próxima fica pronta, em pausa.
                     self.at = (self.at + 1) % self.order.len().max(1);
-                    if self.load(0., false).is_err() {
+                    if self.load(0., false, false).is_err() {
                         self.player = None
                     }
                 } else {
@@ -565,7 +618,7 @@ impl Core {
 
 impl Engine {
     /// `mute` serve aos testes: tudo funciona, sem som.
-    pub fn new(mute: bool, wake: impl Fn() + Send + Sync + 'static) -> Self {
+    pub fn new(mute: bool, cache: PathBuf, wake: impl Fn() + Send + Sync + 'static) -> Self {
         let (tx, rx) = mpsc::channel();
         let now = Arc::new(Mutex::new(Now::default()));
         let seed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos() as u64 | 1;
@@ -589,6 +642,10 @@ impl Engine {
                     repeat: Repeat::Off,
                     volume: 0.6,
                     mute,
+                    normalize: false,
+                    bus: None,
+                    analysis: crate::volume::Volume::new(cache),
+                    track_gain: 1.,
                     device: String::new(),
                     original: false,
                     out: None,

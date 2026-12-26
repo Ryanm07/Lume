@@ -229,7 +229,7 @@ impl App {
         let tracks: Vec<Track> = library::load(&dir.join("biblioteca.json")).unwrap_or_default();
         let lib = Library::new(tracks, &prefs);
         let wake = ctx.clone();
-        let engine = Engine::new(mute, move || wake.request_repaint());
+        let engine = Engine::new(mute, dir.join("volume.json"), move || wake.request_repaint());
         let live = live::Live::new(engine.loud.clone());
         let (key_tx, pressed) = mpsc::channel();
         let keys = if mute {
@@ -432,7 +432,7 @@ impl App {
             self.web.captions,
             self.web.has_captions,
             self.web.speed
-        ) + &format!(" giro={:.3} misturando={} timer={:?} discord={:?} volume_web={}", self.skin.angle / std::f32::consts::TAU, n.mixing, self.sleep, self.discord.state(), self.web.heard())
+        ) + &format!(" ganho={} giro={:.3} misturando={} timer={:?} discord={:?} volume_web={}", n.track_gain, self.skin.angle / std::f32::consts::TAU, n.mixing, self.sleep, self.discord.state(), self.web.heard())
     }
 
     // ---- ações
@@ -1495,6 +1495,7 @@ impl App {
                     let _ = library::store(&self.dir.join("biblioteca.json"), &all);
                     let before = self.lib.songs.len();
                     self.lib = Library::new(all, &self.prefs);
+                    self.analyze();
                     let n = self.lib.songs.len();
                     if !quiet {
                         self.say(ctx, trf("{} na biblioteca", &[&(d::plural(n, tr("música"), tr("músicas")))]))

@@ -19,5 +19,6 @@ pub mod system;
 pub mod tags;
 pub mod theme;
 pub mod tube;
+mod volume;
 pub mod web;
 pub mod window;

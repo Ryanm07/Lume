@@ -199,7 +199,18 @@ impl App {
         self.engine.eq.set(self.prefs.eq, &g);
         self.web.set_eq((self.prefs.eq && self.prefs.eq_tube && g.iter().any(|x| *x != 0.)).then(|| (eq::guard(&g), g)))
     }
+    pub(super) fn analyze(&self) {
+        if self.prefs.normalize {
+            self.engine.send(Cmd::Analyze(self.paths(&self.lib.songs)))
+        }
+    }
     fn set_sound(&mut self, f: &mut Form) {
+        if f.switch(tr("Igualar volume"), tr("Só nas músicas do PC. Usa ReplayGain ou analisa em segundo plano. O resultado vale na próxima reprodução."), self.prefs.normalize) {
+            self.prefs.normalize = !self.prefs.normalize;
+            self.dirty = true;
+            self.engine.send(Cmd::Normalize(self.prefs.normalize));
+            self.analyze();
+        }
         let on = self.prefs.eq;
         if f.switch(tr("Equalizador"), if on { tr("Arraste as faixas. Dois cliques numa faixa voltam ao meio.") } else { tr("Mais grave, mais voz ou do seu jeito. Desligado, o som passa intacto.") }, on) {
             self.prefs.eq = !on;
@@ -594,6 +605,8 @@ impl App {
     /// Entrega as preferências a quem depende delas.
     pub(super) fn apply(&mut self) {
         let p = &self.prefs;
+        self.engine.send(Cmd::Normalize(p.normalize));
+        self.analyze();
         self.engine.send(Cmd::Volume(p.volume));
         self.engine.send(Cmd::Shuffle(p.shuffle));
         self.engine.send(Cmd::Repeat(p.repeat));

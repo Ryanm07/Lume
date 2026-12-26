@@ -88,6 +88,23 @@ fn open(path: &Path) -> Option<lofty::file::TaggedFile> {
     Probe::open(path).ok()?.options(easy).guess_file_type().ok()?.read().ok()
 }
 
+fn replay_number(s: &str) -> Option<f64> {
+    let s = s.trim();
+    let s = if s.to_ascii_lowercase().ends_with("db") { &s[..s.len() - 2] } else { s };
+    s.trim().replace(',', ".").parse::<f64>().ok().filter(|n| n.is_finite())
+}
+pub(crate) fn replay_gain(path: &Path) -> Option<f32> {
+    let opt = lofty::config::ParseOptions::new().read_cover_art(false).read_properties(false).parsing_mode(lofty::config::ParsingMode::Relaxed);
+    let f = Probe::open(path).ok()?.options(opt).guess_file_type().ok()?.read().ok()?;
+    for (gain, peak) in [(ItemKey::ReplayGainTrackGain, ItemKey::ReplayGainTrackPeak), (ItemKey::ReplayGainAlbumGain, ItemKey::ReplayGainAlbumPeak)] {
+        for tag in f.tags() {
+            if let Some(db) = tag.get_string(&gain).and_then(replay_number) {
+                return Some(crate::volume::gain(db, tag.get_string(&peak).and_then(replay_number)));
+            }
+        }
+    }
+    None
+}
 /// Taxa de dados do áudio, em kbps.
 pub fn kbps(path: &Path) -> Option<u32> {
     open(path)?.properties().audio_bitrate().filter(|k| *k > 0)
@@ -285,6 +302,12 @@ pub fn lyrics(path: &Path) -> Vec<(f32, String)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn reads_gain() {
+        assert_eq!(replay_number(" +3,5 dB "), Some(3.5));
+        assert_eq!(replay_number("-6.02DB"), Some(-6.02));
+        assert_eq!(replay_number("NaN"), None);
+    }
     #[test]
     fn polish_names() {
         for (bad, name, good) in [("Pawe³ B³aszczak", true, "Paweł Błaszczak"), ("Pawe³ Blaszczak", true, "Paweł Blaszczak"), ("B³êkitna ³¹ka", false, "Błękitna łąka")] {
