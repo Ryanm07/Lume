@@ -108,6 +108,11 @@ impl lume::window::App for Play {
             "teclado" => eprintln!("teclado no Lume: {}", unsafe { windows::Win32::UI::Input::KeyboardAndMouse::GetFocus() }.0 as isize == self.hwnd),
             "janela" => window_photo(self.hwnd, &v),
             "mouse" => raw.events.push(Event::PointerMoved(pos2(nums[0], nums[1]))),
+            "segura" | "solta" => {
+                let pos = pos2(nums[0], nums[1]);
+                raw.events.push(Event::PointerMoved(pos));
+                raw.events.push(Event::PointerButton { pos, button: PointerButton::Primary, pressed: k == "segura", modifiers: Modifiers::NONE })
+            }
             "clique" | "direito" => {
                 let p = pos2(nums[0], nums[1]);
                 raw.events.push(Event::PointerMoved(p));

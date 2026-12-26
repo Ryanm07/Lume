@@ -370,6 +370,7 @@ impl App {
                 Page::Artists => self.artists(ui, x, w, b),
                 Page::Artist(k) => self.artist(ui, x, w, b, &k),
                 Page::Likes => self.likes(ui, x, w, b),
+                Page::Lists => self.playlists(ui, x, w, b),
                 Page::Review => self.review(ui, x, w, b),
                 Page::Players => self.players_page(ui, x, w, b),
                 Page::Settings => self.settings(ui, x, w, b),
@@ -400,20 +401,22 @@ impl App {
             (ic::ALBUM, tr("Álbuns"), Page::Albums, 0),
             (ic::PERSON, tr("Artistas"), Page::Artists, 0),
             (ic::HEART, tr("Curtidas"), Page::Likes, 0),
+            ("\u{e90b}", tr("Playlists"), Page::Lists, 0),
             (ic::HELP, tr("Talvez"), Page::Review, self.lib.maybe.len()),
         ];
         match menu_kind {
             Menu::Wide | Menu::Right => {
                 d::mark(ui, pos2(q.left() + 24., q.top() + 40.), 26., hue().ember);
                 d::text(ui, q.left() + 60., q.top() + 39., 120., "Lume", title(23.), hue().text);
+                let step = ((q.height() - 220.) / items.len() as f32).clamp(30., 43.);
                 let mut y = q.top() + 82.;
                 for (i, name, page, n) in items {
                     if page == Page::Songs {
                         d::text(ui, q.left() + 26., y + 18., 120., tr("No seu PC"), font(12.5), hue().sub);
                         y += 32.
                     }
-                    self.nav_item(ui, r(q.left() + 12., y, q.width() - 24., 40.), i, name, page, n);
-                    y += 43.
+                    self.nav_item(ui, r(q.left() + 12., y, q.width() - 24., step - 3.), i, name, page, n);
+                    y += step
                 }
                 self.nav_item(ui, r(q.left() + 12., q.bottom() - 58., q.width() - 24., 40.), ic::GEAR, tr("Ajustes"), Page::Settings, 0);
                 self.searching(ui, r(q.left() + 26., q.bottom() - 104., q.width() - 52., 20.), true)

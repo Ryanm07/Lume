@@ -11,6 +11,7 @@ pub mod library;
 pub mod look;
 pub mod lyrics;
 pub mod mood;
+pub mod playlists;
 pub mod remote;
 pub mod scan;
 pub mod scene;

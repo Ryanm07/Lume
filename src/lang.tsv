@@ -683,3 +683,20 @@ Acústico	Acoustic	Acústico	Acoustique		原声	アコースティック
 Noite	Night	Noche	Nuit		夜间	ナイト
 Músicas|pasta	Music	Música	Musique	Música	音乐	ミュージック
 O Discord recusou a conexão.	Discord refused the connection.	Discord rechazó la conexión.	Discord a refusé la connexion.	O Discord recusou a ligação.	Discord 拒绝了连接。	Discord に接続を拒否されました。
+Nova playlist	New playlist	Nueva playlist	Nouvelle playlist	Nova playlist	新建播放列表	新規プレイリスト
+Adicionar à playlist	Add to playlist	Añadir a playlist	Ajouter à la playlist	Adicionar à playlist	添加到播放列表	プレイリストに追加
+Adicionada à playlist	Added to playlist	Añadida a la playlist	Ajouté à la playlist	Adicionada à playlist	已添加到播放列表	プレイリストに追加しました
+Não foi possível salvar as playlists	Could not save playlists	No se pudieron guardar las playlists	Impossible d’enregistrer les playlists	Não foi possível guardar as playlists	无法保存播放列表	プレイリストを保存できませんでした
+Nenhum arquivo de música local	No local music files	No hay archivos de música locales	Aucun fichier musical local	Nenhum ficheiro de música local	没有本地音乐文件	ローカルの音楽ファイルがありません
+Nome da playlist	Playlist name	Nombre de la playlist	Nom de la playlist	Nome da playlist	播放列表名称	プレイリスト名
+Já existe uma playlist com esse nome	A playlist already has that name	Ya existe una playlist con ese nombre	Ce nom est déjà pris	Já existe uma playlist com esse nome	该播放列表名称已存在	同名のプレイリストがあります
+Não foi possível importar a playlist	Could not import playlist	No se pudo importar la playlist	Impossible d’importer la playlist	Não foi possível importar a playlist	无法导入播放列表	プレイリストを読み込めませんでした
+Não foi possível exportar a playlist	Could not export playlist	No se pudo exportar la playlist	Impossible d’exporter la playlist	Não foi possível exportar a playlist	无法导出播放列表	プレイリストを書き出せませんでした
+Crie uma playlist ou importe um arquivo M3U ou M3U8.	Create a playlist or import an M3U or M3U8 file.	Crea una playlist o importa un archivo M3U o M3U8.	Créez une playlist ou importez un fichier M3U ou M3U8.	Crie uma playlist ou importe um ficheiro M3U ou M3U8.	创建播放列表或导入 M3U 或 M3U8 文件。	プレイリストを作成するか、M3U または M3U8 ファイルを読み込んでください。
+Apagar a playlist? Os arquivos de música ficam no PC.	Delete this playlist? Music files stay on your PC.	¿Borrar la playlist? Los archivos se conservarán en el PC.	Supprimer la playlist ? Les fichiers restent sur le PC.	Apagar a playlist? Os ficheiros de música ficam no PC.	删除此播放列表？音乐文件会保留在电脑上。	プレイリストを削除しますか？音楽ファイルは PC に残ります。
+Renomear	Rename	Renombrar	Renommer	Mudar o nome	重命名	名前を変更
+Apagar playlist	Delete playlist	Borrar playlist	Supprimer la playlist	Apagar playlist	删除播放列表	プレイリストを削除
+Adicionar	Add	Añadir	Ajouter	Adicionar	添加	追加
+Adicione músicas ou arraste arquivos para cá.	Add songs or drag files here.	Añade canciones o arrastra archivos aquí.	Ajoutez des titres ou déposez des fichiers ici.	Adicione músicas ou arraste ficheiros para aqui.	添加歌曲或将文件拖到此处。	曲を追加するか、ここにファイルをドラッグしてください。
+Arraste para ordenar	Drag to reorder	Arrastra para ordenar	Faire glisser pour réorganiser	Arraste para ordenar	拖动排序	ドラッグして並べ替え
+Remover da playlist	Remove from playlist	Quitar de la playlist	Retirer de la playlist	Remover da playlist	从播放列表移除	プレイリストから削除

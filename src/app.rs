@@ -3,6 +3,7 @@ mod editor;
 mod extras;
 mod front;
 mod keys;
+mod lists;
 mod live;
 mod settings;
 mod shelf;
@@ -58,6 +59,7 @@ enum Page {
     Artists,
     Artist(String),
     Likes,
+    Lists,
     Review,
     Players,
     Settings,
@@ -94,6 +96,7 @@ pub struct App {
     dir: PathBuf,
     prefs: Prefs,
     lib: Library,
+    lists: lists::Lists,
     engine: Engine,
     now: Now,
     web: Web,
@@ -302,6 +305,7 @@ impl App {
             was_max: false,
             old_volume: 0.7,
             tint: hue().ember,
+            lists: lists::Lists::new(&dir),
             dir,
             prefs,
             lib,
@@ -339,6 +343,7 @@ impl App {
             "artistas" => Page::Artists,
             "artista" => Page::Artist(plain(&self.lib.artists[0].0)),
             "curtidas" => Page::Likes,
+            "playlists" => Page::Lists,
             "talvez" => Page::Review,
             "youtube" => Page::Music,
             "fila" => Page::Queue,
@@ -720,6 +725,9 @@ impl App {
         }
         a.context_menu(|ui| {
             ui.set_min_width(210.);
+            if !matches!(self.page, Page::Album(..) | Page::Albums) {
+                self.add_menu(ui, &m.path)
+            }
             if ui.button(tr("Tocar a seguir")).clicked() {
                 self.engine.send(Cmd::Enqueue(m.path.clone(), true));
                 self.say(ui.ctx(), tr("Vai tocar a seguir"))
@@ -1625,6 +1633,9 @@ impl App {
             }
             let files: Vec<_> = files.into_iter().filter(|p| tags::EXT.contains(&tags::ext(p).as_str())).collect();
             if !files.is_empty() {
+                if self.page == Page::Lists && self.add_files(ctx, &files) {
+                    return;
+                }
                 self.leave_remote(true);
                 self.engine.send(Cmd::Play(files, 0))
             }
@@ -1708,6 +1719,7 @@ impl lume::window::App for App {
         self.skin.reload()
     }
     fn on_exit(&mut self) {
+        self.lists.retry();
         if self.dirty || self.mute {
             self.save()
         }
