@@ -1,0 +1,161 @@
+//! Testes de tela: executa passos e grava imagens. Fora da versão distribuída.
+use crate::app::App;
+use egui::*;
+use std::collections::HashSet;
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering::Relaxed},
+};
+pub struct Play {
+    app: App,
+    steps: Vec<(String, String)>,
+    at: usize,
+    until: f64,
+    phase: u8,
+    saving: Arc<AtomicBool>,
+    sleeping: bool,
+    cost: Vec<f32>,
+    hwnd: isize,
+}
+impl Play {
+    pub fn new(app: App, s: Option<String>) -> Self {
+        let steps = s.unwrap_or_default().split(';').filter(|x| !x.is_empty()).map(|x| x.split_once(':').map(|(a, b)| (a.to_owned(), b.to_owned())).unwrap_or((x.to_owned(), String::new()))).collect();
+        Self { app, steps, at: 0, until: 0., phase: 0, saving: Default::default(), sleeping: false, cost: vec![], hwnd: 0 }
+    }
+}
+impl lume::window::App for Play {
+    fn logic(&mut self, ctx: &Context, w: &lume::window::Window) {
+        self.app.logic(ctx, w)
+    }
+    fn ui(&mut self, ui: &mut Ui, f: &lume::window::Window) {
+        use wry::raw_window_handle::{HasWindowHandle, RawWindowHandle};
+        if let Ok(RawWindowHandle::Win32(h)) = f.window_handle().map(|h| h.as_raw()) {
+            self.hwnd = h.hwnd.get()
+        }
+        let t = std::time::Instant::now();
+        self.app.ui(ui, f);
+        self.cost.push(t.elapsed().as_secs_f32() * 1000.)
+    }
+    fn repaint_all(&mut self, ctx: &Context) {
+        self.app.repaint_all(ctx)
+    }
+    fn on_exit(&mut self) {
+        self.app.on_exit()
+    }
+    fn input(&mut self, ctx: &Context, raw: &mut RawInput) {
+        if !self.sleeping {
+            ctx.request_repaint()
+        }
+        // O mouse da pessoa não interfere.
+        raw.events.clear();
+        let now = raw.time.unwrap_or_default();
+        if self.sleeping && now < self.until {
+            ctx.request_repaint_after(std::time::Duration::from_secs_f64(self.until - now + 0.01))
+        }
+        if now < self.until || self.saving.load(Relaxed) {
+            return;
+        }
+        self.sleeping = false;
+        ctx.request_repaint();
+        let Some((k, v)) = self.steps.get(self.at).cloned() else {
+            ctx.send_viewport_cmd(ViewportCommand::Close);
+            return;
+        };
+        let nums: Vec<f32> = v.split(',').filter_map(|x| x.parse().ok()).collect();
+        let mut done = true;
+        match k.as_str() {
+            "espera" => self.until = now + nums[0] as f64,
+            // Sem redesenho forçado, para medir o consumo real.
+            "dorme" => {
+                self.until = now + nums[0] as f64;
+                self.sleeping = true
+            }
+            "foto" => {
+                self.saving.store(true, Relaxed);
+                let saving = self.saving.clone();
+                ctx.send_viewport_cmd(ViewportCommand::Screenshot(ScreenshotCallback::new(move |im| {
+                    let b: Vec<u8> = im.pixels.iter().flat_map(|c| c.to_array()).collect();
+                    let _ = image::save_buffer(v, &b, im.width() as u32, im.height() as u32, image::ColorType::Rgba8);
+                    saving.store(false, Relaxed)
+                })))
+            }
+            "script" => self.app.web().probe(std::fs::read_to_string(&v).expect("script")),
+            "foco" => self.app.web().focus(),
+            "pagina" => self.app.show(&v),
+            "tema" => self.app.dress(&v),
+            "idioma" => self.app.speak(ctx, &v),
+            "toca" => self.app.start(&v),
+            "teclado" => eprintln!("teclado no Lume: {}", unsafe { windows::Win32::UI::Input::KeyboardAndMouse::GetFocus() }.0 as isize == self.hwnd),
+            "janela" => window_photo(self.hwnd, &v),
+            "mouse" => raw.events.push(Event::PointerMoved(pos2(nums[0], nums[1]))),
+            "clique" | "direito" => {
+                let p = pos2(nums[0], nums[1]);
+                raw.events.push(Event::PointerMoved(p));
+                let button = if k == "direito" { PointerButton::Secondary } else { PointerButton::Primary };
+                if self.phase > 1 {
+                    raw.events.push(Event::PointerButton { pos: p, button, pressed: self.phase == 2, modifiers: Modifiers::NONE })
+                }
+                self.phase += 1;
+                done = self.phase > 3
+            }
+            "rola" => raw.events.push(Event::MouseWheel { unit: MouseWheelUnit::Point, delta: vec2(0., nums[0]), phase: TouchPhase::Move, source: MouseWheelSource::Unknown, modifiers: Modifiers::NONE }),
+            "texto" => raw.events.push(Event::Text(v)),
+            "tecla" => {
+                let (ctrl, name) = v.strip_prefix("ctrl+").map(|x| (true, x)).unwrap_or((false, &v));
+                let modifiers = if ctrl { Modifiers::CTRL | Modifiers::COMMAND } else { Modifiers::NONE };
+                raw.events.push(Event::ModifiersChanged(modifiers));
+                for pressed in [true, false] {
+                    raw.events.push(Event::Key { key: Key::from_name(name).expect("tecla"), physical_key: None, pressed, repeat: false, modifiers })
+                }
+                raw.events.push(Event::ModifiersChanged(Modifiers::NONE))
+            }
+            "tamanho" => ctx.send_viewport_cmd(ViewportCommand::InnerSize(vec2(nums[0], nums[1]))),
+            "placa" => lume::window::LOSE.store(true, Relaxed),
+            "minimiza" => ctx.send_viewport_cmd(ViewportCommand::Minimized(true)),
+            "medida" => ctx.input(|i| {
+                let v = i.viewport();
+                eprintln!("medida: dentro={:?} fora={:?} maximizada={:?}", v.inner_rect.map(|r| r.size()), v.outer_rect.map(|r| r.size()), v.maximized)
+            }),
+            "maximiza" => ctx.send_viewport_cmd(ViewportCommand::Maximized(true)),
+            "estado" => {
+                self.cost.sort_by(f32::total_cmp);
+                let at = |k: f32| self.cost.get((self.cost.len() as f32 * k) as usize).copied().unwrap_or(0.);
+                eprintln!("{v}: hora={now:.3} {} | tela p50={:.1}ms p95={:.1}ms n={}", self.app.describe(), at(0.5), at(0.95), self.cost.len());
+                eprintln!("quem pede quadros: {:?}", ctx.repaint_causes().iter().map(|c| c.to_string()).collect::<HashSet<_>>());
+                self.cost.clear()
+            }
+            _ => panic!("passo desconhecido: {k}"),
+        }
+        if done {
+            self.at += 1;
+            self.phase = 0;
+            self.until = self.until.max(now + 0.05)
+        }
+    }
+}
+
+/// Foto da janela inteira, com a página embutida.
+fn window_photo(hwnd: isize, path: &str) {
+    use windows::Win32::{Foundation::*, Graphics::Gdi::*, Storage::Xps::*, UI::WindowsAndMessaging::*};
+    unsafe {
+        let h = HWND(hwnd as _);
+        let mut q = RECT::default();
+        GetClientRect(h, &mut q).unwrap();
+        let screen = GetDC(None);
+        let dc = CreateCompatibleDC(Some(screen));
+        let bmp = CreateCompatibleBitmap(screen, q.right, q.bottom);
+        SelectObject(dc, bmp.into());
+        let _ = PrintWindow(h, dc, PRINT_WINDOW_FLAGS(3));
+        let mut info = BITMAPINFO { bmiHeader: BITMAPINFOHEADER { biSize: 40, biWidth: q.right, biHeight: -q.bottom, biPlanes: 1, biBitCount: 32, ..Default::default() }, ..Default::default() };
+        let mut b = vec![0u8; (q.right * q.bottom * 4) as usize];
+        GetDIBits(dc, bmp, 0, q.bottom as u32, Some(b.as_mut_ptr().cast()), &mut info, DIB_RGB_COLORS);
+        for p in b.as_chunks_mut::<4>().0 {
+            p.swap(0, 2);
+            p[3] = 255
+        }
+        image::save_buffer(path, &b, q.right as u32, q.bottom as u32, image::ColorType::Rgba8).unwrap();
+        let _ = DeleteDC(dc);
+        let _ = DeleteObject(bmp.into());
+        ReleaseDC(None, screen);
+    }
+}

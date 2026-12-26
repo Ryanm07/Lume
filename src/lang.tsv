@@ -1,0 +1,685 @@
+# português	inglês	espanhol	francês	português de Portugal (vazio: igual)	chinês	japonês
+Disco {}	Drive {}	Disco {}	Disque {}		磁盘 {}	ドライブ {}
+arquivo	file	archivo	fichier	ficheiro	个文件	ファイル
+arquivos	files	archivos	fichiers	ficheiros	个文件	ファイル
+{} na biblioteca	{} added to the library	{} en la biblioteca	{} dans la bibliothèque		{}已加入音乐库	{}をライブラリに追加しました
+{} fora da biblioteca	{} removed from the library	{} fuera de la biblioteca	{} hors de la bibliothèque		{}已移出音乐库	{}をライブラリから外しました
+Buscar na biblioteca	Search your library	Buscar en la biblioteca	Rechercher dans la bibliothèque	Pesquisar na biblioteca	搜索音乐库	ライブラリを検索
+Limpar busca	Clear search	Borrar búsqueda	Effacer la recherche	Limpar pesquisa	清除搜索	検索をクリア
+Tocar {}, {}	Play {}, {}	Reproducir {}, {}	Lire {}, {}		播放 {}，{}	{}（{}）を再生
+Descurtir	Unlike	Ya no me gusta	Je n’aime plus	Remover gosto	取消喜欢	高評価を取り消す
+Curtir	Like	Me gusta	J’aime	Gostar	喜欢	高評価
+Tocar a seguir	Play next	Reproducir a continuación	Lire ensuite		下一首播放	次に再生
+Vai tocar a seguir	Playing next	Sonará a continuación	Sera lu ensuite		将在下一首播放	次に再生します
+Colocar no fim da fila	Add to the end of the queue	Añadir al final de la cola	Ajouter à la fin de la file	Pôr no fim da fila	添加到队列末尾	キューの最後に追加
+Adicionada à fila	Added to the queue	Añadida a la cola	Ajouté à la file		已加入队列	キューに追加しました
+Ir para o artista	Go to artist	Ir al artista	Voir l’artiste		前往艺人	アーティストを開く
+Mostrar na pasta	Show in folder	Mostrar en la carpeta	Afficher dans le dossier		在文件夹中显示	フォルダーで表示
+Não é música	Not music	No es música	Ce n’est pas de la musique		不是音乐	音楽ではない
+Tocar	Play	Reproducir	Lire		播放	再生
+Embaralhar	Shuffle	Aleatorio	Aléatoire	Baralhar	随机播放	シャッフル
+Músicas	Songs	Canciones	Titres		歌曲	曲
+música	song	canción	titre		首歌	曲
+músicas	songs	canciones	titres		首歌	曲
+Mais novas	Newest	Más nuevas	Plus récents	Mais recentes	最新添加	新しい順
+Título	Title	Título	Titre		标题	タイトル
+Artista	Artist	Artista	Artiste		艺人	アーティスト
+Nada com esse nome	Nothing with that name	Nada con ese nombre	Rien à ce nom		没有匹配的内容	その名前のものはありません
+Tente parte do título, do artista ou do álbum.	Try part of the title, artist or album.	Prueba con parte del título, del artista o del álbum.	Essayez une partie du titre, de l’artiste ou de l’album.		试试标题、艺人或专辑的一部分。	タイトル、アーティスト、アルバムの一部で試してください。
+Procurando suas músicas	Looking for your music	Buscando tu música	Recherche de votre musique	A procurar as suas músicas	正在查找你的音乐	音楽を探しています
+Elas aparecem aqui assim que a busca terminar.	It shows up here as soon as the search ends.	Aparecerá aquí en cuanto termine la búsqueda.	Elle apparaîtra ici dès la fin de la recherche.	Aparecem aqui assim que a pesquisa terminar.	查找结束后会显示在这里。	検索が終わるとここに表示されます。
+Nenhuma música por aqui	No songs here	No hay canciones aquí	Aucun titre ici		这里还没有歌曲	ここにはまだ曲がありません
+Escolha as pastas onde o Lume pode procurar. Os arquivos continuam onde estão.	Choose the folders Lume may look in. Your files stay where they are.	Elige las carpetas donde Lume puede buscar. Los archivos se quedan donde están.	Choisissez les dossiers où Lume peut chercher. Les fichiers restent où ils sont.	Escolha as pastas onde o Lume pode procurar. Os ficheiros continuam onde estão.	选择 Lume 可以查找的文件夹。文件会留在原处。	Lume が探してよいフォルダーを選んでください。ファイルは元の場所のままです。
+Escolher pastas	Choose folders	Elegir carpetas	Choisir des dossiers		选择文件夹	フォルダーを選ぶ
+Abrir álbum {}	Open album {}	Abrir álbum {}	Ouvrir l’album {}		打开专辑 {}	アルバム {} を開く
+Álbuns	Albums	Álbumes	Albums		专辑	アルバム
+álbum	album	álbum	album		张专辑	アルバム
+álbuns	albums	álbumes	albums		张专辑	アルバム
+Nenhum álbum ainda	No albums yet	Aún no hay álbumes	Pas encore d’album		还没有专辑	アルバムはまだありません
+Os álbuns vêm das informações gravadas nas próprias músicas.	Albums come from the information saved in the songs themselves.	Los álbumes salen de la información guardada en las propias canciones.	Les albums viennent des informations enregistrées dans les titres.		专辑信息来自歌曲文件本身。	アルバムは曲に保存された情報から作られます。
+Voltar	Back	Volver	Retour		返回	戻る
+{}{}  ·  {} min	{}{}  ·  {} min	{}{}  ·  {} min	{}{}  ·  {} min		{}{}  ·  {} 分钟	{}{}  ·  {} 分
+Curtidas	Liked	Me gusta	J’aime	Gostos	喜欢	高評価
+Nada curtido ainda	Nothing liked yet	Aún no hay nada en Me gusta	Aucun titre aimé	Ainda sem gostos	还没有喜欢的歌曲	高評価した曲はまだありません
+Passe o mouse em uma música e clique no coração.	Hover a song and click the heart.	Pasa el ratón por una canción y haz clic en el corazón.	Passez la souris sur un titre et cliquez sur le cœur.	Passe o rato numa música e clique no coração.	把鼠标移到歌曲上，点击爱心。	曲にマウスを重ねてハートをクリックします。
+Talvez sejam músicas	These might be songs	Quizá sean canciones	Peut-être des titres		可能是音乐	音楽かもしれないもの
+Escolha pasta por pasta. Nenhum arquivo é apagado ou movido.	Decide folder by folder. No file is deleted or moved.	Decide carpeta por carpeta. No se borra ni se mueve ningún archivo.	Décidez dossier par dossier. Aucun fichier n’est supprimé ni déplacé.	Escolha pasta a pasta. Nenhum ficheiro é apagado ou movido.	按文件夹逐个选择。不会删除或移动任何文件。	フォルダーごとに選びます。ファイルは削除も移動もされません。
+Buscar arquivo ou pasta	Search for a file or folder	Buscar archivo o carpeta	Rechercher un fichier ou dossier	Pesquisar ficheiro ou pasta	搜索文件或文件夹	ファイルやフォルダーを検索
+Em dúvida ({})	Unsure ({})	En duda ({})	Incertains ({})		待确认（{}）	未確認（{}）
+Ignorados ({})	Ignored ({})	Ignorados ({})	Ignorés ({})		已忽略（{}）	無視（{}）
+Tudo resolvido	All sorted	Todo resuelto	Tout est réglé		全部处理完毕	すべて確認済みです
+Quando o Lume ficar em dúvida sobre um arquivo, ele aparece aqui.	When Lume isn't sure about a file, it shows up here.	Cuando Lume dude de un archivo, aparecerá aquí.	Quand Lume hésite sur un fichier, il apparaît ici.	Quando o Lume tiver dúvidas sobre um ficheiro, ele aparece aqui.	Lume 不确定的文件会显示在这里。	Lume が判断に迷ったファイルはここに表示されます。
+Em dúvida	Unsure	En duda	Incertains		待确认	未確認
+Ignorados	Ignored	Ignorados	Ignorés		已忽略	無視
+Tente outra parte do nome ou procure em {}.	Try another part of the name or look in {}.	Prueba con otra parte del nombre o busca en {}.	Essayez une autre partie du nom ou cherchez dans {}.		试试名称的其他部分，或在{}中查找。	名前の別の部分で試すか、{}を探してください。
+São músicas ({})	These are songs ({})	Son canciones ({})	Ce sont des titres ({})		是音乐（{}）	音楽です（{}）
+Ignorar ({})	Ignore ({})	Ignorar ({})	Ignorer ({})		忽略（{}）	無視する（{}）
+São músicas	These are songs	Son canciones	Ce sont des titres		是音乐	音楽です
+Ignorar	Ignore	Ignorar	Ignorer		忽略	無視する
+Abrir ou fechar {}	Open or close {}	Abrir o cerrar {}	Ouvrir ou fermer {}		展开或收起 {}	{} を開閉
+Pausar	Pause	Pausar	Pause		暂停	一時停止
+Ouvir	Listen	Escuchar	Écouter		试听	聴く
+É música	It's music	Es música	C’est de la musique		是音乐	音楽です
+Outros players	Other players	Otros reproductores	Autres lecteurs	Outros leitores	其他播放器	ほかのプレーヤー
+O som e o login ficam no aplicativo oficial. O Lume só controla.	Sound and sign-in stay in the official app. Lume only controls it.	El sonido y la sesión se quedan en la aplicación oficial. Lume solo la controla.	Le son et la connexion restent dans l’application officielle. Lume ne fait que la contrôler.	O som e o início de sessão ficam na aplicação oficial. O Lume só controla.	声音和登录都在官方应用中，Lume 只负责控制。	音声とログインは公式アプリのままです。Lume は操作だけを行います。
+Controle desligado	Control is off	Control desactivado	Contrôle désactivé		控制已关闭	操作はオフです
+Com ele ligado, o Lume lê pelo Windows o que está tocando em outros players, como título e capa. Nada sai do seu PC.	When it's on, Lume reads from Windows what is playing in other players, such as title and cover. Nothing leaves your PC.	Al activarlo, Lume lee a través de Windows lo que suena en otros reproductores, como título y portada. Nada sale de tu PC.	Une fois activé, Lume lit via Windows ce qui passe dans les autres lecteurs, comme le titre et la pochette. Rien ne quitte votre PC.	Com ele ligado, o Lume lê pelo Windows o que está a tocar noutros leitores, como título e capa. Nada sai do seu PC.	开启后，Lume 会通过 Windows 读取其他播放器正在播放的内容，如标题和封面。数据不会离开你的电脑。	オンにすると、ほかのプレーヤーで再生中の曲名やジャケットを Windows 経由で読み取ります。情報が PC の外に出ることはありません。
+Ligar controle	Turn on control	Activar control	Activer le contrôle		开启控制	操作をオンにする
+Abrir Spotify	Open Spotify	Abrir Spotify	Ouvrir Spotify		打开 Spotify	Spotify を開く
+Nenhum player tocando agora	No player is playing right now	Ningún reproductor está sonando	Aucun lecteur actif	Nenhum leitor a tocar agora	目前没有播放器在播放	再生中のプレーヤーはありません
+Procurando players	Looking for players	Buscando reproductores	Recherche de lecteurs	A procurar leitores	正在查找播放器	プレーヤーを探しています
+Abra o Spotify, ou outro player, e dê play em uma música. Ele aparece aqui sozinho.	Open Spotify, or another player, and play a song. It shows up here by itself.	Abre Spotify u otro reproductor y pon una canción. Aparecerá aquí solo.	Ouvrez Spotify ou un autre lecteur et lancez un titre. Il apparaîtra ici tout seul.	Abra o Spotify, ou outro leitor, e ponha uma música a tocar. Aparece aqui sozinho.	打开 Spotify 或其他播放器并播放歌曲，它会自动显示在这里。	Spotify などのプレーヤーで曲を再生すると、ここに自動で表示されます。
+Anterior	Previous	Anterior	Précédent		上一首	前へ
+Próxima	Next	Siguiente	Suivant	Seguinte	下一首	次へ
+Soltar	Release	Soltar	Libérer		停止控制	操作をやめる
+Usar no Lume	Use in Lume	Usar en Lume	Utiliser dans Lume		在 Lume 中使用	Lume で操作
+Procurar em {}	Look in {}	Buscar en {}	Chercher dans {}		在 {} 中查找	{} を探す
+Pasta com músicas	Folder with music	Carpeta con música	Dossier de musique		音乐文件夹	音楽のフォルダー
+Onde estão suas músicas?	Where is your music?	¿Dónde está tu música?	Où est votre musique ?	Onde estão as suas músicas?	你的音乐在哪里？	音楽はどこにありますか？
+O Lume só procura nas pastas marcadas. Ele separa o que parece música, deixa efeitos e gravações de fora e não muda nenhum arquivo.	Lume only looks in the folders you tick. It picks out what looks like music, leaves out sound effects and recordings, and never changes a file.	Lume solo busca en las carpetas marcadas. Separa lo que parece música, deja fuera efectos y grabaciones y no cambia ningún archivo.	Lume ne cherche que dans les dossiers cochés. Il trie ce qui ressemble à de la musique, écarte les effets et les enregistrements, et ne modifie aucun fichier.	O Lume só procura nas pastas marcadas. Separa o que parece música, deixa efeitos e gravações de fora e não altera nenhum ficheiro.	Lume 只查找勾选的文件夹。它会挑出像音乐的文件，排除音效和录音，并且不会改动任何文件。	Lume はチェックしたフォルダーだけを探します。音楽らしいものを選び、効果音や録音は除き、ファイルには一切手を加えません。
+Outra pasta	Another folder	Otra carpeta	Autre dossier		其他文件夹	ほかのフォルダー
+PC inteiro	Whole PC	Todo el PC	Tout le PC		整台电脑	PC 全体
+Buscar capas na internet	Find covers online	Buscar portadas en internet	Chercher les pochettes en ligne	Procurar capas na internet	在线查找封面	ジャケットをネットで探す
+Buscar na internet as capas que faltarem	Find missing covers online	Buscar en internet las portadas que falten	Chercher en ligne les pochettes manquantes	Procurar na internet as capas em falta	在线查找缺少的封面	足りないジャケットをネットで探す
+Envia só artista e álbum (ou título) ao MusicBrainz.	Sends only artist and album (or title) to MusicBrainz.	Envía solo artista y álbum (o título) a MusicBrainz.	Envoie seulement l’artiste et l’album (ou le titre) à MusicBrainz.		只向 MusicBrainz 发送艺人和专辑（或标题）。	アーティストとアルバム（または曲名）だけを MusicBrainz に送ります。
+Procurar músicas	Find my music	Buscar música	Chercher la musique		查找音乐	音楽を探す
+Marque uma pasta	Tick a folder	Marca una carpeta	Cochez un dossier		请勾选一个文件夹	フォルダーを選択
+Agora não	Not now	Ahora no	Pas maintenant		以后再说	あとで
+Tocar {}	Play {}	Reproducir {}	Lire {}		播放 {}	{} を再生
+Fila	Queue	Cola	File d’attente		播放队列	キュー
+A fila está vazia	The queue is empty	La cola está vacía	La file est vide		播放队列为空	キューは空です
+Toque uma música e o resto da lista entra aqui.	Play a song and the rest of the list comes here.	Pon una canción y el resto de la lista entrará aquí.	Lancez un titre et le reste de la liste viendra ici.		播放一首歌，列表中其余歌曲会出现在这里。	曲を再生すると、リストの続きがここに入ります。
+Legenda	Subtitles	Subtítulos	Sous-titres	Legendas	字幕	字幕
+Sem legenda	No subtitles	Sin subtítulos	Sans sous-titres	Sem legendas	无字幕	字幕なし
+Mais devagar	Slower	Más lento	Plus lent		慢一点	遅く
+Mais rápido	Faster	Más rápido	Plus rapide		快一点	速く
+Velocidade normal	Normal speed	Velocidad normal	Vitesse normale		正常速度	標準速度
+Velocidade. Clique para voltar ao normal	Speed. Click to go back to normal	Velocidad. Haz clic para volver a la normal	Vitesse. Cliquez pour revenir à la normale		速度。点击恢复正常	速度。クリックで標準に戻します
+Pausar ou continuar o clipe	Pause or resume the video	Pausar o seguir el videoclip	Mettre le clip en pause ou le reprendre		暂停或继续播放视频	動画の一時停止・再開
+{}  ·  Sem clipe	{}  ·  No video	{}  ·  Sin videoclip	{}  ·  Pas de clip		{}  ·  没有视频	{}  ·  動画なし
+{}  ·  Procurando o clipe…	{}  ·  Looking for the video…	{}  ·  Buscando el videoclip…	{}  ·  Recherche du clip…	{}  ·  A procurar o clipe…	{}  ·  正在查找视频…	{}  ·  動画を探しています…
+Reduzir (Esc)	Shrink (Esc)	Reducir (Esc)	Réduire (Échap)		缩小（Esc）	縮小（Esc）
+Reduzir	Shrink	Reducir	Réduire		缩小	縮小
+Fechar	Close	Cerrar	Fermer		关闭	閉じる
+Clique para voltar	Click to go back	Haz clic para volver	Cliquez pour revenir		点击返回	クリックで戻る
+Desfazer	Undo	Deshacer	Annuler	Anular	撤销	元に戻す
+música nova	new song	canción nueva	nouveau titre		首新歌	曲を追加
+músicas novas	new songs	canciones nuevas	nouveaux titres		首新歌	曲を追加
+Busca interrompida. A biblioteca ficou como estava.	Search stopped. The library stays as it was.	Búsqueda detenida. La biblioteca quedó como estaba.	Recherche arrêtée. La bibliothèque reste telle quelle.	Pesquisa interrompida. A biblioteca ficou como estava.	查找已停止。音乐库保持不变。	検索を中止しました。ライブラリは元のままです。
+Agora entre com a outra conta	Now sign in with the other account	Ahora entra con la otra cuenta	Connectez-vous maintenant avec l’autre compte		现在请登录另一个账号	別のアカウントでログインしてください
+Dados do YouTube Music apagados deste PC	YouTube Music data deleted from this PC	Datos de YouTube Music borrados de este PC	Données de YouTube Music supprimées de ce PC		已从这台电脑删除 YouTube Music 数据	この PC から YouTube Music のデータを削除しました
+Falta pouco: feche e abra o Lume para terminar de apagar	Almost there: close and reopen Lume to finish deleting	Falta poco: cierra y abre Lume para terminar de borrar	Presque fini : fermez et rouvrez Lume pour terminer la suppression		就差一步：关闭并重新打开 Lume 以完成删除	あと少しです。Lume を開き直すと削除が完了します
+O player do YouTube não abriu. Ele usa o WebView2 da Microsoft, que já vem no Windows 11.	The YouTube player didn't open. It uses Microsoft's WebView2, which comes with Windows 11.	El reproductor de YouTube no se abrió. Usa WebView2 de Microsoft, que ya viene con Windows 11.	Le lecteur YouTube ne s’est pas ouvert. Il utilise WebView2 de Microsoft, inclus dans Windows 11.	O leitor do YouTube não abriu. Usa o WebView2 da Microsoft, que já vem no Windows 11.	YouTube 播放器未能打开。它使用 Windows 11 自带的 Microsoft WebView2。	YouTube プレーヤーを開けませんでした。Windows 11 に付属する Microsoft WebView2 を使います。
+O outro player foi fechado	The other player was closed	El otro reproductor se cerró	L’autre lecteur a été fermé	O outro leitor foi fechado	另一个播放器已关闭	ほかのプレーヤーが閉じられました
+O outro player não aceitou esse comando	The other player didn't accept that command	El otro reproductor no aceptó esa orden	L’autre lecteur a refusé cette commande	O outro leitor não aceitou esse comando	另一个播放器没有接受该操作	ほかのプレーヤーがその操作を受け付けませんでした
+Cores	Colors	Colores	Couleurs		颜色	色
+Lugares	Layout	Diseño	Disposition	Disposição	布局	配置
+Música|aba	Song	Canción	Titre		歌曲页	再生画面
+Fundo	Background	Fondo	Fond		背景	背景
+Movimento	Motion	Movimiento	Mouvement		动效	動き
+Letras|fonte	Fonts	Fuentes	Polices	Tipos de letra	字体	フォント
+Formas	Shapes	Formas	Formes		形状	形
+Tema {}	Theme {}	Tema {}	Thème {}		主题 {}	テーマ {}
+Apagar este tema	Delete this theme	Borrar este tema	Supprimer ce thème		删除此主题	このテーマを削除
+Escolher a cor	Choose the color	Elegir el color	Choisir la couleur		选择颜色	色を選ぶ
+Meu tema	My theme	Mi tema	Mon thème	O meu tema	我的主题	マイテーマ
+Temas do Lume	Lume themes	Temas de Lume	Thèmes de Lume		Lume 主题	Lume のテーマ
+Meus temas	My themes	Mis temas	Mes thèmes	Os meus temas	我的主题	マイテーマ
+Deixe do seu jeito	Make it yours	Déjalo a tu gusto	À votre goût	Deixe ao seu gosto	按你的喜好调整	自分好みに調整
+Menu	Menu	Menú	Menu		菜单	メニュー
+Onde ficam Início, Músicas e o resto.	Where Home, Songs and the rest sit.	Dónde van Inicio, Canciones y lo demás.	Où se trouvent Accueil, Titres et le reste.		首页、歌曲等入口的位置。	ホームや曲などを置く場所。
+Barra da música	Player bar	Barra de reproducción	Barre de lecture		播放栏	再生バー
+Numa janela estreita, o painel ao lado vira a barra inteira.	In a narrow window, the side panel turns into the full bar.	En una ventana estrecha, el panel lateral pasa a ser la barra completa.	Dans une fenêtre étroite, le panneau latéral devient la barre entière.		窗口较窄时，侧边面板会变成完整播放栏。	ウィンドウが狭いときは、横のパネルが全幅のバーになります。
+Início	Home	Inicio	Accueil		首页	ホーム
+O jeito como as músicas aparecem na primeira tela.	How music is shown on the first screen.	Cómo aparece la música en la primera pantalla.	La façon dont la musique apparaît sur le premier écran.	A forma como as músicas aparecem no primeiro ecrã.	音乐在首页上的显示方式。	最初の画面での音楽の見せ方。
+Listas de músicas	Song lists	Listas de canciones	Listes de titres		歌曲列表	曲のリスト
+Tela da música	Song screen	Pantalla de la canción	Écran du titre	Ecrã da música	歌曲页面	再生画面
+O que aparece quando você clica na capa da barra.	What you see when you click the cover in the bar.	Lo que aparece al hacer clic en la portada de la barra.	Ce qui s’affiche quand vous cliquez sur la pochette de la barre.		点击播放栏封面后显示的内容。	バーのジャケットをクリックしたときの表示。
+Medidor de som	Sound meter	Medidor de sonido	Indicateur de niveau		音量指示	サウンドメーター
+Parado no nível Leve. Mude em Movimento.	Still at the Light level. Change it in Motion.	Quieto en el nivel Ligero. Cámbialo en Movimiento.	Immobile au niveau Léger. À changer dans Mouvement.		在“轻量”级别下静止。可在“动效”中更改。	「軽量」では動きません。「動き」で変更できます。
+Mostra a música tocando. No YouTube, segue o volume.	Shows the music playing. On YouTube, it follows the volume.	Muestra la música sonando. En YouTube, sigue el volumen.	Montre la musique en cours. Sur YouTube, il suit le volume.	Mostra a música a tocar. No YouTube, segue o volume.	显示正在播放的音乐。在 YouTube 上跟随音量。	再生中の音楽に反応します。YouTube では音量に合わせます。
+Letra no meio	Centered lyrics	Letra centrada	Paroles centrées	Letra ao centro	歌词居中	歌詞を中央に
+Desligado, os versos ficam encostados à esquerda.	When off, the lines sit on the left.	Desactivado, los versos quedan a la izquierda.	Désactivé, les vers restent à gauche.		关闭时，歌词靠左显示。	オフにすると左寄せになります。
+Tamanho da letra da música	Lyrics size	Tamaño de la letra de la canción	Taille des paroles		歌词大小	歌詞の大きさ
+Escolha uma imagem do seu PC. Ela não sai daqui.	Choose a picture from your PC. It never leaves it.	Elige una imagen de tu PC. No sale de aquí.	Choisissez une image de votre PC. Elle n’en sort pas.		从电脑中选择一张图片。它不会外传。	PC の画像を選びます。外に送られることはありません。
+Imagem	Picture	Imagen	Image		图片	画像
+Escolher	Choose	Elegir	Choisir		选择	選ぶ
+Imagem para o fundo do Lume	Picture for the Lume background	Imagen para el fondo de Lume	Image de fond pour Lume		Lume 背景图片	Lume の背景画像
+Imagens	Pictures	Imágenes	Images		图片	画像
+Não consegui abrir essa imagem	I couldn't open that picture	No pude abrir esa imagen	Impossible d’ouvrir cette image		无法打开该图片	その画像を開けませんでした
+Força do fundo	Background strength	Intensidad del fondo	Intensité du fond	Intensidade do fundo	背景强度	背景の強さ
+O Lume segura o exagero para o texto continuar fácil de ler.	Lume keeps it in check so text stays easy to read.	Lume evita el exceso para que el texto siga siendo fácil de leer.	Lume limite les excès pour que le texte reste lisible.		Lume 会适度控制，保证文字清晰易读。	文字が読みやすいように Lume が抑えます。
+O que flutua	What floats	Lo que flota	Ce qui flotte		漂浮物	漂うもの
+Quantidade	Amount	Cantidad	Quantité		数量	量
+Textura	Texture	Textura	Texture		纹理	質感
+Troca de página	Page change	Cambio de página	Changement de page	Mudança de página	页面切换	ページの切り替え
+Troca de música	Song change	Cambio de canción	Changement de titre	Mudança de música	歌曲切换	曲の切り替え
+O que a capa faz quando a próxima começa.	What the cover does when the next one starts.	Lo que hace la portada cuando empieza la siguiente.	Ce que fait la pochette quand le titre suivant commence.		下一首开始时封面的动作。	次の曲が始まるときのジャケットの動き。
+Capa com o mouse em cima	Cover under the mouse	Portada con el ratón encima	Pochette sous la souris	Capa com o rato em cima	鼠标悬停时的封面	マウスを重ねたジャケット
+Velocidade das animações	Animation speed	Velocidad de las animaciones	Vitesse des animations		动画速度	アニメーションの速さ
+Títulos em maiúsculas	Titles in capitals	Títulos en mayúsculas	Titres en majuscules		标题全大写	見出しを大文字に
+Tamanho das letras	Text size	Tamaño del texto	Taille du texte		文字大小	文字の大きさ
+Acabamento	Finish	Acabado	Finition		质感	仕上げ
+De cartões, menus e botões.	For cards, menus and buttons.	De tarjetas, menús y botones.	Pour les cartes, menus et boutons.		用于卡片、菜单和按钮。	カード、メニュー、ボタンに適用。
+Botão de tocar	Play button	Botón de reproducir	Bouton de lecture		播放按钮	再生ボタン
+Barra de tempo e volume	Time and volume bars	Barras de tiempo y volumen	Barres de temps et de volume		进度条和音量条	再生位置と音量のバー
+Cantos	Corners	Esquinas	Coins		圆角	角の丸み
+0 é reto. 200 é bem redondo.	0 is square. 200 is very round.	0 es recto. 200 es muy redondo.	0 est droit. 200 est bien arrondi.		0 为直角，200 为大圆角。	0 は角ばり、200 は丸くなります。
+Clique de novo para apagar “{}”	Click again to delete “{}”	Haz clic otra vez para borrar “{}”	Cliquez encore pour supprimer « {} »		再次点击以删除“{}”	もう一度クリックすると「{}」を削除します
+Tema “{}” apagado	Theme “{}” deleted	Tema “{}” borrado	Thème « {} » supprimé		已删除主题“{}”	テーマ「{}」を削除しました
+Você mudou este tema. Salve para não perder ao escolher outro.	You changed this theme. Save it so you don't lose it when picking another.	Cambiaste este tema. Guárdalo para no perderlo al elegir otro.	Vous avez modifié ce thème. Enregistrez-le pour ne pas le perdre en changeant.	Mudou este tema. Guarde-o para não o perder ao escolher outro.	你更改了此主题。请保存，以免切换主题时丢失。	このテーマは変更されています。別のテーマを選ぶ前に保存してください。
+Mude o que quiser aqui embaixo e salve com o seu nome.	Change anything below and save it under your own name.	Cambia lo que quieras aquí abajo y guárdalo con tu nombre.	Changez ce que vous voulez ci-dessous et enregistrez sous votre nom.	Mude o que quiser aqui em baixo e guarde com o seu nome.	在下方随意更改，并用自己的名称保存。	下で自由に変更し、好きな名前で保存できます。
+{} (modificado)	{} (changed)	{} (modificado)	{} (modifié)		{}（已修改）	{}（変更あり）
+Meu {}	My {}	Mi {}	Mon {}	O meu {}	我的{}	マイ{}
+Nome do tema	Theme name	Nombre del tema	Nom du thème		主题名称	テーマの名前
+Salvar	Save	Guardar	Enregistrer	Guardar	保存	保存
+Já são 60 temas. Apague algum antes de salvar outro	You already have 60 themes. Delete one before saving another	Ya hay 60 temas. Borra alguno antes de guardar otro	Vous avez déjà 60 thèmes. Supprimez-en un avant d’en enregistrer un autre	Já são 60 temas. Apague algum antes de guardar outro	已有 60 个主题。请先删除一个再保存	テーマは 60 個までです。どれかを削除してから保存してください
+Tema “{}” salvo	Theme “{}” saved	Tema “{}” guardado	Thème « {} » enregistré	Tema “{}” guardado	已保存主题“{}”	テーマ「{}」を保存しました
+Voltar ao original	Back to original	Volver al original	Revenir à l’original		恢复原样	元に戻す
+Sortear	Surprise me	Al azar	Au hasard		随机生成	おまかせ
+Exportar	Export	Exportar	Exporter		导出	書き出し
+Importar	Import	Importar	Importer		导入	読み込み
+Sorteado	Random	Al azar	Au hasard		随机	おまかせ
+Guardar o tema em um arquivo	Save the theme to a file	Guardar el tema en un archivo	Enregistrer le thème dans un fichier	Guardar o tema num ficheiro	将主题保存为文件	テーマをファイルに保存
+Tema do Lume	Lume theme	Tema de Lume	Thème de Lume		Lume 主题	Lume のテーマ
+Tema guardado. Imagem e letra suas não vão junto	Theme saved. Your own picture and font don't go with it	Tema guardado. Tu imagen y tu fuente no van incluidas	Thème enregistré. Votre image et votre police ne sont pas incluses	Tema guardado. A sua imagem e o seu tipo de letra não vão junto	主题已保存。你自己的图片和字体不会包含在内	テーマを保存しました。自分の画像とフォントは含まれません
+Não consegui gravar nessa pasta	I couldn't save in that folder	No pude guardar en esa carpeta	Impossible d’enregistrer dans ce dossier		无法保存到该文件夹	そのフォルダーに保存できませんでした
+Abrir um tema do Lume	Open a Lume theme	Abrir un tema de Lume	Ouvrir un thème de Lume		打开 Lume 主题	Lume のテーマを開く
+Esse arquivo não é um tema do Lume	That file isn't a Lume theme	Ese archivo no es un tema de Lume	Ce fichier n’est pas un thème de Lume	Esse ficheiro não é um tema do Lume	该文件不是 Lume 主题	そのファイルは Lume のテーマではありません
+Já são 60 temas. Apague algum antes de importar outro	You already have 60 themes. Delete one before importing another	Ya hay 60 temas. Borra alguno antes de importar otro	Vous avez déjà 60 thèmes. Supprimez-en un avant d’en importer un autre		已有 60 个主题。请先删除一个再导入	テーマは 60 個までです。どれかを削除してから読み込んでください
+Tema “{}” importado	Theme “{}” imported	Tema “{}” importado	Thème « {} » importé		已导入主题“{}”	テーマ「{}」を読み込みました
+Paleta pronta	Ready-made palette	Paleta lista	Palette prête		预设配色	配色セット
+Troca só as cores. O resto do tema fica como está.	Changes only the colors. The rest of the theme stays as it is.	Cambia solo los colores. El resto del tema queda como está.	Change seulement les couleurs. Le reste du thème ne bouge pas.		只更换颜色，主题的其余部分保持不变。	色だけを変えます。ほかはそのままです。
+Paleta {}	Palette {}	Paleta {}	Palette {}		配色 {}	配色 {}
+Destaque da cor da capa	Accent from the cover	Acento del color de la portada	Accent tiré de la pochette		强调色取自封面	アクセント色をジャケットから取る
+Muda a cada música.	Changes with each song.	Cambia con cada canción.	Change à chaque titre.		每首歌都会变化。	曲ごとに変わります。
+Cor de destaque	Accent color	Color de acento	Couleur d’accent		强调色	アクセント色
+Se ficar difícil de ler no tema, o Lume clareia ou escurece um pouco.	If it gets hard to read in the theme, Lume lightens or darkens it a little.	Si cuesta leerlo en el tema, Lume lo aclara u oscurece un poco.	Si elle est difficile à lire dans le thème, Lume l’éclaircit ou l’assombrit un peu.		如果在主题中不易看清，Lume 会稍微调亮或调暗。	読みにくいときは、Lume が少し明るく、または暗くします。
+Usar esta cor	Use this color	Usar este color	Utiliser cette couleur		使用此颜色	この色を使う
+Outra cor	Another color	Otro color	Autre couleur		其他颜色	ほかの色
+Menu e barra	Menu and bar	Menú y barra	Menu et barre		菜单和播放栏	メニューとバー
+Cartões e botões	Cards and buttons	Tarjetas y botones	Cartes et boutons		卡片和按钮	カードとボタン
+Texto	Text	Texto	Texte		文字	文字
+Os textos menores saem do fundo com esta cor.	Smaller text blends the background with this color.	Los textos menores mezclan el fondo con este color.	Les petits textes mêlent le fond à cette couleur.		较小的文字由背景与此颜色混合而成。	小さな文字は背景とこの色を混ぜて作ります。
+Letra dos títulos	Title font	Fuente de los títulos	Police des titres		标题字体	見出しのフォント
+Letra do texto	Text font	Fuente del texto	Police du texte		正文字体	本文のフォント
+Todas já vêm no Windows. “Minha letra” usa um arquivo seu.	They all come with Windows. “My font” uses a file of yours.	Todas vienen con Windows. “Mi fuente” usa un archivo tuyo.	Toutes sont fournies avec Windows. « Ma police » utilise un de vos fichiers.	Todas já vêm no Windows. “A minha letra” usa um ficheiro seu.	全部为 Windows 自带字体。“我的字体”使用你自己的文件。	すべて Windows に付属しています。「マイフォント」では自分のファイルを使います。
+Escolha um arquivo de letra	Choose a font file	Elige un archivo de fuente	Choisissez un fichier de police	Escolha um ficheiro de letra	选择字体文件	フォントファイルを選ぶ
+Esse arquivo de letra não serve	That font file doesn't work	Ese archivo de fuente no sirve	Ce fichier de police ne convient pas	Esse ficheiro de letra não serve	该字体文件无法使用	そのフォントファイルは使えません
+A música para em {} min	Music stops in {} min	La música para en {} min	La musique s’arrête dans {} min	A música para dentro de {} min	音乐将在 {} 分钟后停止	{} 分後に音楽を止めます
+A música para no fim desta	Music stops when this one ends	La música para al acabar esta	La musique s’arrête à la fin de ce titre		本曲结束后停止	この曲が終わったら止めます
+Timer desligado	Timer off	Temporizador apagado	Minuterie désactivée	Temporizador desligado	定时已关闭	タイマーをオフにしました
+{} min	{} min	{} min	{} min		{} 分钟	{} 分
+no fim da música	end of the song	fin de la canción	fin du titre		本曲结束时	曲の終わり
+Timer para dormir	Sleep timer	Temporizador para dormir	Minuterie de sommeil	Temporizador para dormir	睡眠定时	スリープタイマー
+Para em: {}	Sleep timer: {}	Temporizador: {}	Minuterie : {}	Temporizador: {}	睡眠定时：{}	スリープタイマー：{}
+Parar a música	Stop the music	Parar la música	Arrêter la musique		停止音乐	音楽を止める
+Em {} minutos	In {} minutes	En {} minutos	Dans {} minutes	Dentro de {} minutos	{} 分钟后	{} 分後
+No fim desta música	When this song ends	Al final de esta canción	À la fin de ce titre		本曲结束后	この曲が終わったら
+Desligar o timer	Turn the timer off	Apagar el temporizador	Désactiver la minuterie	Desligar o temporizador	关闭定时	タイマーをオフにする
+Falta o yt-dlp, o programa que baixa	yt-dlp, the program that downloads, is missing	Falta yt-dlp, el programa que descarga	Il manque yt-dlp, le programme qui télécharge	Falta o yt-dlp, o programa que transfere	缺少下载程序 yt-dlp	ダウンロード用の yt-dlp がありません
+O yt-dlp abriu em outra janela para baixar “{}”	yt-dlp opened in another window to download “{}”	yt-dlp se abrió en otra ventana para descargar “{}”	yt-dlp s’est ouvert dans une autre fenêtre pour télécharger « {} »	O yt-dlp abriu noutra janela para transferir “{}”	yt-dlp 已在另一个窗口打开，正在下载“{}”	yt-dlp が別のウィンドウで「{}」をダウンロードします
+{} músicas baixadas	{} songs downloaded	{} canciones descargadas	{} titres téléchargés	{} músicas transferidas	已下载 {} 首歌	{} 曲をダウンロードしました
+Baixada: {}	Downloaded: {}	Descargada: {}	Téléchargé : {}	Transferida: {}	已下载：{}	ダウンロード完了：{}
+Bom dia	Good morning	Buenos días	Bonjour		早上好	おはようございます
+Boa tarde	Good afternoon	Buenas tardes	Bon après-midi		下午好	こんにちは
+Boa noite	Good evening	Buenas noches	Bonsoir		晚上好	こんばんは
+Buscar no YouTube Music e no PC	Search YouTube Music and this PC	Buscar en YouTube Music y en el PC	Rechercher sur YouTube Music et ce PC	Pesquisar no YouTube Music e no PC	搜索 YouTube Music 和本机	YouTube Music と PC を検索
+O que você quer ouvir?	What do you want to hear?	¿Qué quieres escuchar?	Qu’avez-vous envie d’écouter ?	O que quer ouvir?	想听点什么？	何を聴きますか？
+Álbuns no seu PC	Albums on your PC	Álbumes en tu PC	Albums sur votre PC		电脑上的专辑	PC のアルバム
+Ver todos os álbuns	See all albums	Ver todos los álbumes	Voir tous les albums		查看所有专辑	すべてのアルバム
+Ver todos	See all	Ver todos	Tout voir		查看全部	すべて表示
+Tocadas há pouco	Recently played	Escuchadas hace poco	Écoutés récemment		最近播放	最近再生した曲
+Novas no seu PC	New on your PC	Nuevas en tu PC	Nouveautés sur votre PC		电脑上的新歌	PC の新しい曲
+Chegou por último no seu PC	Latest on your PC	Lo último en tu PC	Dernier arrivé sur votre PC		电脑上最新添加	PC に最後に追加
+Continue ouvindo	Keep listening	Sigue escuchando	Reprendre l’écoute	Continue a ouvir	继续收听	続きを聴く
+Embaralhar tudo	Shuffle all	Todo aleatorio	Tout en aléatoire	Baralhar tudo	全部随机播放	すべてシャッフル
+Artistas	Artists	Artistas	Artistes		艺人	アーティスト
+artista	artist	artista	artiste		位艺人	アーティスト
+artistas	artists	artistas	artistes		位艺人	アーティスト
+Buscar artista	Search artists	Buscar artista	Rechercher un artiste	Pesquisar artista	搜索艺人	アーティストを検索
+Nenhum artista por aqui	No artists here	No hay artistas aquí	Aucun artiste ici		这里还没有艺人	アーティストはまだありません
+Músicas sem essa informação ficam só na página Músicas.	Songs without that information stay only on the Songs page.	Las canciones sin esa información quedan solo en la página Canciones.	Les titres sans cette information restent seulement dans la page Titres.		没有艺人信息的歌曲只显示在“歌曲”页面。	アーティスト情報のない曲は「曲」ページだけに表示されます。
+Mais músicas	Most songs	Más canciones	Plus de titres		歌曲最多	曲数の多い順
+Mais novos	Newest	Más nuevos	Plus récents	Mais recentes	最新添加	新しい順
+Só com álbum	With albums only	Solo con álbum	Avec album seulement		仅有专辑的	アルバムありのみ
+Buscar fotos	Find photos	Buscar fotos	Chercher les photos	Procurar fotos	查找照片	写真を探す
+Ligue “Fotos dos artistas” para o Lume procurar	Turn on “Artist photos” so Lume can look for them	Activa “Fotos de los artistas” para que Lume las busque	Activez « Photos des artistes » pour que Lume les cherche		开启“艺人照片”，Lume 才会查找	「アーティスト写真」をオンにすると Lume が探します
+Nenhum artista assim	No artist like that	Ningún artista así	Aucun artiste de ce nom		没有匹配的艺人	一致するアーティストはいません
+Tente outro nome ou desligue o filtro “Só com álbum”.	Try another name or turn off the “With albums only” filter.	Prueba otro nombre o quita el filtro “Solo con álbum”.	Essayez un autre nom ou retirez le filtre « Avec album seulement ».		试试其他名字，或关闭“仅有专辑的”筛选。	別の名前で試すか、「アルバムありのみ」をオフにしてください。
+Ir para {}	Go to {}	Ir a {}	Aller à {}		跳到 {}	{} へ移動
+Volume {}%	Volume {}%	Volumen {}%	Volume {} %		音量 {}%	音量 {}%
+Anúncio	Ad	Anuncio	Publicité		广告	広告
+Voltar ao tamanho normal	Back to normal size	Volver al tamaño normal	Revenir à la taille normale		恢复正常大小	通常サイズに戻す
+Posição	Position	Posición	Position		播放进度	再生位置
+Cartão	Card	Tarjeta	Carte		卡片	カード
+Fininho	Slim	Fino	Fin		细条	スリム
+Por cima	On top	Encima	Au-dessus		置顶	最前面
+Minimizar	Minimize	Minimizar	Réduire		最小化	最小化
+Abrir o Lume	Open Lume	Abrir Lume	Ouvrir Lume		打开 Lume	Lume を開く
+Tocar ou pausar	Play or pause	Reproducir o pausar	Lecture ou pause		播放或暂停	再生・一時停止
+Próxima música	Next song	Canción siguiente	Titre suivant	Música seguinte	下一首	次の曲
+Música anterior	Previous song	Canción anterior	Titre précédent		上一首	前の曲
+Aumentar o volume	Volume up	Subir el volumen	Augmenter le volume		提高音量	音量を上げる
+Diminuir o volume	Volume down	Bajar el volumen	Baisser le volume		降低音量	音量を下げる
+Silenciar	Mute	Silenciar	Couper le son		静音	ミュート
+Buscar	Search	Buscar	Rechercher	Pesquisar	搜索	検索
+Abrir a tela da música	Open the song screen	Abrir la pantalla de la canción	Ouvrir l’écran du titre	Abrir o ecrã da música	打开歌曲页面	再生画面を開く
+Abrir a fila	Open the queue	Abrir la cola	Ouvrir la file d’attente		打开播放队列	キューを開く
+Mini player	Mini player	Minirreproductor	Mini lecteur	Mini leitor	迷你播放器	ミニプレーヤー
+Abrir os ajustes	Open settings	Abrir los ajustes	Ouvrir les réglages	Abrir as definições	打开设置	設定を開く
+Espaço|tecla	Space	Espacio	Espace		空格	スペース
+Apagar|tecla	Backspace	Retroceso	Retour arrière		退格	Backspace
+Essa tecla não pode ser usada	That key can't be used	Esa tecla no se puede usar	Cette touche ne peut pas être utilisée		不能使用该按键	そのキーは使えません
+Essas teclas já são de “{}”	Those keys already belong to “{}”	Esas teclas ya son de “{}”	Ces touches servent déjà à « {} »		该快捷键已用于“{}”	そのキーは「{}」で使われています
+Acompanhar a música	Follow the song	Seguir la canción	Suivre le titre		跟随歌曲	曲に合わせる
+Procura os tempos no LRCLIB: envia artista, título e duração.	Looks up the timing on LRCLIB: sends artist, title and length.	Busca los tiempos en LRCLIB: envía artista, título y duración.	Cherche la synchronisation sur LRCLIB : envoie artiste, titre et durée.		在 LRCLIB 查找时间轴：发送艺人、标题和时长。	LRCLIB でタイミングを探します。アーティスト、曲名、長さを送ります。
+Procurando os tempos da letra…	Looking up the lyrics timing…	Buscando los tiempos de la letra…	Recherche de la synchronisation des paroles…	A procurar os tempos da letra…	正在查找歌词时间轴…	歌詞のタイミングを探しています…
+Esta música não tem letra com os tempos.	This song has no timed lyrics.	Esta canción no tiene letra con tiempos.	Ce titre n’a pas de paroles synchronisées.		这首歌没有带时间轴的歌词。	この曲には同期歌詞がありません。
+Conta	Account	Cuenta	Compte		账号	アカウント
+Aparência	Appearance	Apariencia	Apparence		外观	外観
+Idioma	Language	Idioma	Langue		语言	言語
+Som	Sound	Sonido	Son		声音	サウンド
+Letras	Lyrics	Letras	Paroles		歌词	歌詞
+Clipes	Videos	Videoclips	Clips		视频	動画
+Conteúdo	Content	Contenido	Contenu		内容	コンテンツ
+Downloads	Downloads	Descargas	Téléchargements	Transferências	下载	ダウンロード
+Atalhos	Shortcuts	Atajos	Raccourcis		快捷键	ショートカット
+Discord	Discord	Discord	Discord		Discord	Discord
+Avançado	Advanced	Avanzado	Avancé		高级	詳細
+Sobre	About	Acerca de	À propos	Acerca	关于	情報
+Sem	Off	No	Aucune		关闭	なし
+Ajustes	Settings	Ajustes	Réglages	Definições	设置	設定
+Desligado. Conecte para buscar e ouvir por aqui, com ou sem conta.	Off. Connect to search and listen here, with or without an account.	Desactivado. Conéctalo para buscar y escuchar aquí, con o sin cuenta.	Désactivé. Connectez-le pour chercher et écouter ici, avec ou sans compte.	Desligado. Ligue para pesquisar e ouvir por aqui, com ou sem conta.	已关闭。连接后即可在此搜索和收听，有无账号均可。	オフです。接続すると、アカウントの有無にかかわらずここで検索・再生できます。
+Conectar	Connect	Conectar	Connecter	Ligar	连接	接続
+Conectada, com Premium.	Connected, with Premium.	Conectada, con Premium.	Connecté, avec Premium.	Ligada, com Premium.	已连接，Premium 会员。	接続済み（Premium）。
+Conectada.	Connected.	Conectada.	Connecté.	Ligada.	已连接。	接続済み。
+Ligado, sem conta. Busca e rádio já funcionam; playlists e curtidas precisam de conta.	On, without an account. Search and radio already work; playlists and likes need an account.	Activado, sin cuenta. La búsqueda y la radio ya funcionan; las playlists y los Me gusta necesitan cuenta.	Activé, sans compte. La recherche et la radio fonctionnent ; les playlists et les J’aime demandent un compte.	Ligado, sem conta. A pesquisa e a rádio já funcionam; playlists e gostos precisam de conta.	已开启，未登录。搜索和电台可用；播放列表和喜欢需要账号。	オン（アカウントなし）。検索とラジオは使えます。プレイリストと高評価にはアカウントが必要です。
+Trocar de conta	Switch account	Cambiar de cuenta	Changer de compte	Mudar de conta	切换账号	アカウントを切り替え
+Entrar na conta	Sign in	Iniciar sesión	Se connecter	Iniciar sessão	登录	ログイン
+Sair da conta	Sign out	Cerrar sesión	Se déconnecter	Terminar sessão	退出账号	ログアウト
+Apaga o login e os dados do YouTube Music deste PC. Nada muda na sua conta.	Deletes the sign-in and YouTube Music data from this PC. Nothing changes in your account.	Borra la sesión y los datos de YouTube Music de este PC. Nada cambia en tu cuenta.	Supprime la connexion et les données de YouTube Music de ce PC. Rien ne change dans votre compte.	Apaga a sessão e os dados do YouTube Music deste PC. Nada muda na sua conta.	删除这台电脑上的登录信息和 YouTube Music 数据。你的账号不会有任何变化。	この PC のログイン情報と YouTube Music のデータを削除します。アカウント自体は変わりません。
+Sair	Sign out	Salir	Quitter		退出	ログアウト
+Desligar o YouTube Music	Turn off YouTube Music	Desactivar YouTube Music	Désactiver YouTube Music		关闭 YouTube Music	YouTube Music をオフにする
+O Lume volta a tocar só o que está no PC.	Lume goes back to playing only what's on this PC.	Lume vuelve a reproducir solo lo que hay en el PC.	Lume ne lira plus que ce qui est sur ce PC.		Lume 将只播放电脑上的音乐。	Lume は PC の曲だけを再生するようになります。
+Desligar	Turn off	Desactivar	Désactiver		关闭	オフにする
+A senha é digitada na página do próprio Google. O Lume não vê a senha nem os cookies, e o login fica só neste PC.	You type the password on Google's own page. Lume never sees the password or the cookies, and the sign-in stays only on this PC.	La contraseña se escribe en la página del propio Google. Lume no ve la contraseña ni las cookies, y la sesión queda solo en este PC.	Le mot de passe se tape sur la page de Google. Lume ne voit ni le mot de passe ni les cookies, et la connexion reste sur ce PC.	A palavra-passe é escrita na página da própria Google. O Lume não vê a palavra-passe nem os cookies, e a sessão fica só neste PC.	密码在 Google 自己的页面上输入。Lume 看不到密码和 Cookie，登录信息只保存在这台电脑上。	パスワードは Google のページで入力します。Lume はパスワードも Cookie も見ません。ログイン情報はこの PC だけに残ります。
+{} neste PC: {}.	{} on this PC: {}.	{} en este PC: {}.	{} sur ce PC : {}.		这台电脑为{}：{}。	この PC では{}：{}。
+Só o essencial. É o que menos gasta.	Just the essentials. Uses the least.	Solo lo esencial. Es lo que menos gasta.	Juste l’essentiel. C’est le plus économe.		仅保留基本效果，占用最少。	必要最小限。最も軽い設定です。
+Com a luz em volta do clipe.	With the glow around the video.	Con la luz alrededor del videoclip.	Avec la lumière autour du clip.		视频周围带有光晕。	動画のまわりに光が出ます。
+A luz do clipe vai mais longe e tudo fica mais fluido.	The video's glow reaches further and everything is smoother.	La luz del videoclip llega más lejos y todo va más fluido.	La lumière du clip va plus loin et tout est plus fluide.		视频光晕更远，整体更流畅。	動画の光が広がり、全体がよりなめらかになります。
+Efeitos visuais	Visual effects	Efectos visuales	Effets visuels		视觉效果	視覚効果
+Automático	Automatic	Automático	Automatique		自动	自動
+Leve	Light	Ligero	Léger		轻量	軽量
+Médio	Medium	Medio	Moyen		中等	標準
+Completo	Full	Completo	Complet		完整	フル
+Precisa dos efeitos no Médio ou no Completo.	Needs effects set to Medium or Full.	Necesita los efectos en Medio o Completo.	Demande les effets en Moyen ou Complet.		需要将效果设为“中等”或“完整”。	視覚効果を「標準」か「フル」にする必要があります。
+A luz do fundo mexe com a música. No Completo, a capa também.	The background light moves with the music. At Full, so does the cover.	La luz del fondo se mueve con la música. En Completo, también la portada.	La lumière du fond bouge avec la musique. En Complet, la pochette aussi.	A luz do fundo mexe-se com a música. No Completo, a capa também.	背景光随音乐变化。“完整”下封面也会动。	背景の光が音楽に合わせて動きます。「フル」ではジャケットも動きます。
+Fundo e capa na batida	Background and cover on the beat	Fondo y portada al ritmo	Fond et pochette en rythme	Fundo e capa ao ritmo	背景和封面随节拍律动	背景とジャケットをビートに合わせる
+Equalizador	Equalizer	Ecualizador	Égaliseur		均衡器	イコライザー
+Arraste as faixas. Dois cliques numa faixa voltam ao meio.	Drag the bands. Double-click a band to center it.	Arrastra las bandas. Doble clic en una banda la devuelve al centro.	Faites glisser les bandes. Un double-clic remet une bande au milieu.		拖动各频段。双击可归零。	バンドをドラッグします。ダブルクリックで中央に戻ります。
+Mais grave, mais voz ou do seu jeito. Desligado, o som passa intacto.	More bass, more voice or your own way. When off, the sound passes untouched.	Más graves, más voz o a tu manera. Desactivado, el sonido pasa intacto.	Plus de basses, plus de voix ou à votre façon. Désactivé, le son passe intact.	Mais graves, mais voz ou à sua maneira. Desligado, o som passa intacto.	增强低音、人声，或随意调节。关闭时声音原样输出。	低音や声を強めたり、好みに調整できます。オフのときは音に手を加えません。
+Usar também no YouTube	Use on YouTube too	Usar también en YouTube	Utiliser aussi sur YouTube		也用于 YouTube	YouTube でも使う
+Experimental. O som do player oficial passa pelo equalizador dentro da página. O YouTube não prevê esse uso: se algo falhar, desligue.	Experimental. The official player's sound goes through the equalizer inside the page. YouTube doesn't plan for this: if something fails, turn it off.	Experimental. El sonido del reproductor oficial pasa por el ecualizador dentro de la página. YouTube no contempla este uso: si algo falla, desactívalo.	Expérimental. Le son du lecteur officiel passe par l’égaliseur dans la page. YouTube ne prévoit pas cet usage : en cas de souci, désactivez-le.	Experimental. O som do leitor oficial passa pelo equalizador dentro da página. O YouTube não prevê este uso: se algo falhar, desligue.	实验功能。官方播放器的声音会在页面内经过均衡器。YouTube 并未考虑这种用法：如有问题请关闭。	試験的な機能です。公式プレーヤーの音をページ内でイコライザーに通します。YouTube が想定した使い方ではないため、問題があればオフにしてください。
+Transição entre músicas	Crossfade between songs	Transición entre canciones	Transition entre les titres		歌曲过渡	曲間のクロスフェード
+No PC, uma termina enquanto a outra começa. No YouTube, que não deixa tocar duas juntas, uma some e a outra aparece.	On this PC, one ends while the next begins. On YouTube, which doesn't allow two at once, one fades out and the next fades in.	En el PC, una termina mientras la otra empieza. En YouTube, que no permite dos a la vez, una se apaga y la otra aparece.	Sur le PC, un titre finit pendant que l’autre commence. Sur YouTube, qui n’en permet pas deux à la fois, l’un s’efface puis l’autre apparaît.	No PC, uma termina enquanto a outra começa. No YouTube, que não deixa tocar duas ao mesmo tempo, uma desaparece e a outra aparece.	本机歌曲会前后重叠过渡。YouTube 不允许同时播放两首，因此前一首淡出，后一首淡入。	PC の曲は重なりながら切り替わります。同時再生できない YouTube では、フェードアウトしてから次がフェードインします。
+Tocando agora:  {}	Now playing:  {}	Sonando ahora:  {}	En cours :  {}	A tocar agora:  {}	正在播放：{}	再生中：{}
+A melhor que a sua conta libera. A alta do Premium gasta mais memória e internet.	The best your account allows. Premium high quality uses more memory and data.	La mejor que permite tu cuenta. La alta de Premium gasta más memoria e internet.	La meilleure permise par votre compte. La haute qualité Premium utilise plus de mémoire et de données.	A melhor que a sua conta permite. A alta do Premium gasta mais memória e internet.	你的账号可用的最高音质。Premium 高音质会占用更多内存和流量。	アカウントで使える最高音質です。Premium の高音質はメモリと通信量が増えます。
+Cerca de 130 kbps. Gasta menos memória e internet.	About 130 kbps. Uses less memory and data.	Unos 130 kbps. Gasta menos memoria e internet.	Environ 130 kbps. Utilise moins de mémoire et de données.		约 130 kbps。占用更少内存和流量。	約 130 kbps。メモリと通信量を抑えます。
+Qualidade no YouTube	YouTube quality	Calidad en YouTube	Qualité sur YouTube		YouTube 音质	YouTube の音質
+Máxima	Best	Máxima	Maximale		最高	最高
+Padrão do Windows	Windows default	Predeterminada	Par défaut	Predefinida	Windows 默认	Windows の既定
+Saída de som	Sound output	Salida de sonido	Sortie audio		声音输出	音声出力
+Onde as músicas do PC tocam.	Where songs on this PC play.	Dónde suena la música del PC.	Là où jouent les titres du PC.		本机歌曲的播放设备。	PC の曲を再生するデバイス。
+Taxa original da música	Original sample rate	Frecuencia original de la canción	Fréquence d’origine du titre		原始采样率	元のサンプルレート
+Evita conversão quando a placa de som aceita a taxa do arquivo.	Avoids conversion when the sound card accepts the file's rate.	Evita la conversión cuando la tarjeta de sonido acepta la frecuencia del archivo.	Évite la conversion quand la carte son accepte la fréquence du fichier.	Evita a conversão quando a placa de som aceita a taxa do ficheiro.	声卡支持文件采样率时避免转换。	サウンドカードがファイルのレートに対応していれば変換しません。
+{} mil	{}k	{} mil	{} k		{}k	{}k
+Faixa de {} hertz	{} hertz band	Banda de {} hercios	Bande de {} hertz		{} 赫兹频段	{} ヘルツのバンド
+Letra acompanhando a música	Lyrics that follow the song	Letra que sigue la canción	Paroles qui suivent le titre		歌词跟随歌曲	曲に合わせて歌詞を表示
+Quando faltam os tempos, procura no LRCLIB. Envia artista, título e duração.	When the timing is missing, looks it up on LRCLIB. Sends artist, title and length.	Si faltan los tiempos, los busca en LRCLIB. Envía artista, título y duración.	Si la synchronisation manque, la cherche sur LRCLIB. Envoie artiste, titre et durée.		缺少时间轴时在 LRCLIB 查找。会发送艺人、标题和时长。	タイミング情報がないときは LRCLIB で探します。アーティスト、曲名、長さを送ります。
+A letra aparece na tela da música. Clique num verso para ir até ele; role com o mouse para ler à frente.	Lyrics show on the song screen. Click a line to jump to it; scroll to read ahead.	La letra aparece en la pantalla de la canción. Haz clic en un verso para ir a él; usa la rueda para leer más adelante.	Les paroles s’affichent sur l’écran du titre. Cliquez sur un vers pour y aller ; faites défiler pour lire la suite.	A letra aparece no ecrã da música. Clique num verso para ir até ele; use a roda do rato para ler à frente.	歌词显示在歌曲页面。点击某句可跳转；滚动鼠标可提前阅读。	歌詞は再生画面に表示されます。行をクリックするとそこへ移動し、スクロールで先を読めます。
+Continuar no clipe	Stay on the video	Seguir en el videoclip	Rester sur le clip		继续观看视频	動画のまま続ける
+Se você está vendo um clipe, a próxima música também abre com o dela.	If you're watching a video, the next song opens with its own too.	Si estás viendo un videoclip, la siguiente canción también se abre con el suyo.	Si vous regardez un clip, le titre suivant s’ouvre aussi avec le sien.	Se está a ver um clipe, a próxima música também abre com o dela.	如果你正在看视频，下一首也会打开它的视频。	動画を見ているときは、次の曲も動画で開きます。
+Até 1080p. Usa mais internet, memória e processador.	Up to 1080p. Uses more data, memory and processor.	Hasta 1080p. Usa más internet, memoria y procesador.	Jusqu’à 1080p. Utilise plus de données, de mémoire et de processeur.		最高 1080p。占用更多流量、内存和处理器。	最大 1080p。通信量、メモリ、CPU を多く使います。
+240p, para internet fraca ou plano limitado.	240p, for slow internet or a limited plan.	240p, para internet lento o plan limitado.	240p, pour une connexion lente ou un forfait limité.		240p，适合网速慢或流量有限时。	240p。遅い回線や通信量制限のある場合に。
+480p ou 720p, conforme a janela.	480p or 720p, depending on the window.	480p o 720p, según la ventana.	480p ou 720p, selon la fenêtre.		480p 或 720p，取决于窗口大小。	ウィンドウに応じて 480p か 720p。
+Imagem do clipe	Video picture	Imagen del videoclip	Image du clip		视频画质	動画の画質
+Automática	Automatic	Automática	Automatique		自动	自動
+Economia	Saver	Ahorro	Économie	Poupança	省流	節約
+Liga sozinha nos clipes que têm legenda.	Turns on by itself on videos that have them.	Se activan solos en los videoclips que los tienen.	S’activent tout seuls sur les clips qui en ont.	Ligam-se sozinhas nos clipes que têm legendas.	有字幕的视频会自动显示。	字幕のある動画で自動的に表示します。
+Idioma do Lume	Lume language	Idioma de Lume	Langue de Lume		Lume 语言	Lume の言語
+Vale também para as páginas e legendas do YouTube Music. Nomes de músicas e artistas ficam como são.	Also used for YouTube Music pages and subtitles. Song and artist names stay as they are.	También vale para las páginas y los subtítulos de YouTube Music. Los nombres de canciones y artistas quedan como son.	Vaut aussi pour les pages et sous-titres de YouTube Music. Les noms de titres et d’artistes ne changent pas.		也用于 YouTube Music 的页面和字幕。歌曲和艺人名称保持原样。	YouTube Music のページと字幕にも使われます。曲名とアーティスト名はそのままです。
+Pastas de música	Music folders	Carpetas de música	Dossiers de musique		音乐文件夹	音楽フォルダー
+Tirar esta pasta da busca	Remove this folder from the search	Quitar esta carpeta de la búsqueda	Retirer ce dossier de la recherche	Tirar esta pasta da pesquisa	不再查找此文件夹	このフォルダーを検索から外す
+Nenhuma pasta escolhida.	No folder chosen.	Ninguna carpeta elegida.	Aucun dossier choisi.		未选择文件夹。	フォルダーが選ばれていません。
+Mostrar só as escolhidas	Show only the chosen ones	Mostrar solo las elegidas	Afficher seulement les choisis		只显示已选择的	選択済みだけ表示
+Parar busca	Stop search	Detener búsqueda	Arrêter la recherche	Parar pesquisa	停止查找	検索を中止
+Aplicar e procurar	Apply and search	Aplicar y buscar	Appliquer et chercher		应用并查找	適用して検索
+Procurar agora	Search now	Buscar ahora	Chercher maintenant		立即查找	今すぐ検索
+O que aparece	What shows up	Lo que aparece	Ce qui s’affiche		显示内容	表示する内容
+Ocultar músicas explícitas	Hide explicit songs	Ocultar canciones explícitas	Masquer les titres explicites		隐藏露骨歌曲	露骨な表現の曲を隠す
+Esconde e pula as que o YouTube Music marca como explícitas. Os clipes de lá quase nunca vêm marcados, e os arquivos do PC não entram.	Hides and skips the ones YouTube Music marks as explicit. Videos there are rarely marked, and files on this PC aren't included.	Oculta y salta las que YouTube Music marca como explícitas. Los videoclips casi nunca vienen marcados, y los archivos del PC no entran.	Masque et saute ceux que YouTube Music marque comme explicites. Les clips le sont rarement, et les fichiers du PC ne sont pas concernés.	Esconde e salta as que o YouTube Music marca como explícitas. Os clipes de lá quase nunca vêm marcados, e os ficheiros do PC não entram.	隐藏并跳过 YouTube Music 标记为露骨的歌曲。视频很少有此标记，电脑上的文件不受影响。	YouTube Music が露骨と表示した曲を隠してスキップします。動画にはほとんど表示がなく、PC のファイルは対象外です。
+Fotos dos artistas	Artist photos	Fotos de los artistas	Photos des artistes		艺人照片	アーティスト写真
+Envia o nome dos artistas do seu PC ao YouTube Music, sem a sua conta, para achar a foto de cada um.	Sends the names of the artists on your PC to YouTube Music, without your account, to find a photo of each.	Envía el nombre de los artistas de tu PC a YouTube Music, sin tu cuenta, para encontrar la foto de cada uno.	Envoie le nom des artistes de votre PC à YouTube Music, sans votre compte, pour trouver leur photo.		将电脑上的艺人名称发送给 YouTube Music（不使用你的账号），以查找照片。	PC にあるアーティスト名を、アカウントを使わずに YouTube Music へ送り、写真を探します。
+Só para as que faltam. Envia artista e álbum (ou título) ao MusicBrainz.	Only for missing ones. Sends artist and album (or title) to MusicBrainz.	Solo para las que faltan. Envía artista y álbum (o título) a MusicBrainz.	Seulement pour celles qui manquent. Envoie artiste et album (ou titre) à MusicBrainz.		仅用于缺少的封面。向 MusicBrainz 发送艺人和专辑（或标题）。	足りないものだけ。アーティストとアルバム（または曲名）を MusicBrainz に送ります。
+Falta o yt-dlp	yt-dlp is missing	Falta yt-dlp	yt-dlp est absent		缺少 yt-dlp	yt-dlp がありません
+É o programa que baixa. O botão abre uma janela do Windows com o instalador oficial da Microsoft (winget).	It's the program that downloads. The button opens a Windows window with Microsoft's official installer (winget).	Es el programa que descarga. El botón abre una ventana de Windows con el instalador oficial de Microsoft (winget).	C’est le programme qui télécharge. Le bouton ouvre une fenêtre Windows avec l’installateur officiel de Microsoft (winget).	É o programa que transfere. O botão abre uma janela do Windows com o instalador oficial da Microsoft (winget).	它是负责下载的程序。按钮会打开一个 Windows 窗口，使用微软官方安装工具（winget）。	ダウンロードを行うプログラムです。ボタンを押すと Microsoft 公式のインストーラー（winget）のウィンドウが開きます。
+Instalar	Install	Instalar	Installer		安装	インストール
+Já instalei	I installed it	Ya lo instalé	C’est installé		我已安装	インストール済み
+yt-dlp encontrado	yt-dlp found	yt-dlp encontrado	yt-dlp trouvé		已找到 yt-dlp	yt-dlp が見つかりました
+Ainda não achei o yt-dlp	I still can't find yt-dlp	Todavía no encuentro yt-dlp	yt-dlp reste introuvable	Ainda não encontrei o yt-dlp	仍未找到 yt-dlp	yt-dlp がまだ見つかりません
+yt-dlp e ffmpeg encontrados neste PC.	yt-dlp and ffmpeg found on this PC.	yt-dlp y ffmpeg encontrados en este PC.	yt-dlp et ffmpeg trouvés sur ce PC.		已在这台电脑上找到 yt-dlp 和 ffmpeg。	この PC に yt-dlp と ffmpeg が見つかりました。
+yt-dlp encontrado. Sem o ffmpeg, a música vem em M4A, sem capa.	yt-dlp found. Without ffmpeg, songs come as M4A with no cover.	yt-dlp encontrado. Sin ffmpeg, la música llega en M4A, sin portada.	yt-dlp trouvé. Sans ffmpeg, la musique arrive en M4A, sans pochette.		已找到 yt-dlp。没有 ffmpeg 时，歌曲为 M4A 格式且没有封面。	yt-dlp が見つかりました。ffmpeg がないと、曲はジャケットなしの M4A になります。
+Pronto para baixar	Ready to download	Listo para descargar	Prêt à télécharger	Pronto para transferir	可以下载	ダウンロードできます
+Pasta	Folder	Carpeta	Dossier		文件夹	フォルダー
+Mudar	Change	Cambiar	Changer		更改	変更
+Onde guardar as músicas baixadas	Where to keep downloaded songs	Dónde guardar la música descargada	Où garder la musique téléchargée	Onde guardar as músicas transferidas	下载歌曲的保存位置	ダウンロードした曲の保存先
+O MP3 precisa do ffmpeg.	MP3 needs ffmpeg.	El MP3 necesita ffmpeg.	Le MP3 a besoin de ffmpeg.		MP3 需要 ffmpeg。	MP3 には ffmpeg が必要です。
+Toca em qualquer aparelho. É convertido, e perde um pouco.	Plays on any device. It's converted and loses a little.	Suena en cualquier aparato. Se convierte y pierde un poco.	Se lit sur tous les appareils. Il est converti et perd un peu.		任何设备都能播放。需要转换，会略有损失。	どの機器でも再生できます。変換するため少し劣化します。
+O som como o YouTube entrega, sem converter de novo.	The sound as YouTube delivers it, with no re-encoding.	El sonido como lo entrega YouTube, sin volver a convertir.	Le son tel que YouTube le fournit, sans réencodage.		YouTube 提供的原始声音，不再转换。	YouTube が配信する音をそのまま、再変換なしで保存します。
+Formato	Format	Formato	Format		格式	形式
+Clique com o botão direito numa música do YouTube e escolha Baixar. O yt-dlp abre numa janela à vista, fora do Lume e sem usar a sua conta. O YouTube não permite baixar por fora do aplicativo dele e às vezes recusa; baixe só o que você tem direito de guardar.	Right-click a YouTube song and choose Download. yt-dlp opens in a visible window, outside Lume and without using your account. YouTube doesn't allow downloads outside its own app and sometimes refuses; download only what you have the right to keep.	Haz clic derecho en una canción de YouTube y elige Descargar. yt-dlp se abre en una ventana a la vista, fuera de Lume y sin usar tu cuenta. YouTube no permite descargar fuera de su aplicación y a veces lo rechaza; descarga solo lo que tengas derecho a guardar.	Faites un clic droit sur un titre YouTube et choisissez Télécharger. yt-dlp s’ouvre dans une fenêtre visible, hors de Lume et sans votre compte. YouTube n’autorise pas le téléchargement hors de son application et refuse parfois ; ne téléchargez que ce que vous avez le droit de garder.	Clique com o botão direito numa música do YouTube e escolha Transferir. O yt-dlp abre numa janela à vista, fora do Lume e sem usar a sua conta. O YouTube não permite transferir fora da aplicação dele e por vezes recusa; transfira só o que tem direito a guardar.	右键点击 YouTube 歌曲并选择“下载”。yt-dlp 会在 Lume 之外的可见窗口中打开，不使用你的账号。YouTube 不允许在其应用之外下载，有时会拒绝；请只下载你有权保存的内容。	YouTube の曲を右クリックして「ダウンロード」を選びます。yt-dlp が Lume の外の見えるウィンドウで開き、アカウントは使いません。YouTube は公式アプリ以外でのダウンロードを認めておらず、拒否されることもあります。保存する権利のあるものだけをダウンロードしてください。
+Uma faixa baixa, para deixar num canto.	A low strip to leave in a corner.	Una tira baja, para dejar en una esquina.	Une bande basse à laisser dans un coin.		低矮的一条，可放在角落。	画面の隅に置ける細い帯です。
+Com a capa maior e a barra da música.	With a larger cover and the song's progress bar.	Con la portada más grande y la barra de la canción.	Avec une pochette plus grande et la barre du titre.		封面更大，并带有进度条。	大きめのジャケットと再生バー付きです。
+Sempre por cima	Always on top	Siempre encima	Toujours au-dessus		始终置顶	常に最前面
+Fica na frente das outras janelas.	Stays in front of other windows.	Queda delante de las demás ventanas.	Reste devant les autres fenêtres.		保持在其他窗口前面。	ほかのウィンドウの前に表示されます。
+Abrir o mini player	Open the mini player	Abrir el minirreproductor	Ouvrir le mini lecteur	Abrir o mini leitor	打开迷你播放器	ミニプレーヤーを開く
+Arraste pelo fundo, role o mouse para o volume e clique duas vezes para voltar.	Drag it by the background, scroll for volume and double-click to go back.	Arrástralo por el fondo, usa la rueda para el volumen y haz doble clic para volver.	Faites-le glisser par le fond, molette pour le volume, double-clic pour revenir.	Arraste pelo fundo, use a roda do rato para o volume e faça duplo clique para voltar.	拖动背景可移动，滚轮调节音量，双击返回。	背景をドラッグで移動、ホイールで音量、ダブルクリックで戻ります。
+Abrir	Open	Abrir	Ouvrir		打开	開く
+Clique numa combinação e aperte a nova. Esc desiste.	Click a combination and press the new one. Esc cancels.	Haz clic en una combinación y pulsa la nueva. Esc cancela.	Cliquez sur une combinaison et tapez la nouvelle. Échap annule.	Clique numa combinação e prima a nova. Esc desiste.	点击一个组合键，然后按下新的组合键。Esc 取消。	変更したいキーをクリックして新しいキーを押します。Esc で取り消します。
+Aperte as teclas…	Press the keys…	Pulsa las teclas…	Appuyez sur les touches…	Prima as teclas…	请按下按键…	キーを押してください…
+Voltar ao de fábrica	Back to default	Volver al de fábrica	Valeur d’origine	Voltar ao original	恢复默认	初期設定に戻す
+Essas teclas estão com “{}”	Those keys are taken by “{}”	Esas teclas están en “{}”	Ces touches sont prises par « {} »		该快捷键正用于“{}”	そのキーは「{}」で使用中です
+Restaurar todos	Restore all	Restaurar todos	Tout restaurer	Repor todos	全部恢复	すべて元に戻す
+Mostrar no perfil do Discord	Show on Discord profile	Mostrar en el perfil de Discord	Afficher sur le profil Discord		在 Discord 个人资料中显示	Discord のプロフィールに表示
+Quem vê o seu perfil vê a música que está tocando. Precisa do Discord aberto neste PC.	People who see your profile see the song that's playing. Needs Discord open on this PC.	Quien vea tu perfil verá la canción que suena. Necesita Discord abierto en este PC.	Ceux qui voient votre profil voient le titre en cours. Discord doit être ouvert sur ce PC.	Quem vê o seu perfil vê a música que está a tocar. Precisa do Discord aberto neste PC.	查看你个人资料的人会看到正在播放的歌曲。需要在这台电脑上打开 Discord。	プロフィールを見た人に再生中の曲が表示されます。この PC で Discord を開いておく必要があります。
+O Discord não está aberto neste PC.	Discord isn't open on this PC.	Discord no está abierto en este PC.	Discord n’est pas ouvert sur ce PC.		这台电脑上没有打开 Discord。	この PC で Discord が開いていません。
+Conectado.	Connected.	Conectado.	Connecté.	Ligado.	已连接。	接続済み。
+Aparece quando uma música tocar.	Shows up when a song plays.	Aparece cuando suene una canción.	Apparaît quand un titre est lu.		播放歌曲时显示。	曲を再生すると表示されます。
+Abrir o site	Open the site	Abrir el sitio	Ouvrir le site		打开网站	サイトを開く
+Controlar outros players	Control other players	Controlar otros reproductores	Contrôler d’autres lecteurs	Controlar outros leitores	控制其他播放器	ほかのプレーヤーを操作
+Lê pelo Windows o que toca no Spotify e em outros players. Não pede login.	Reads from Windows what plays in Spotify and other players. No sign-in needed.	Lee a través de Windows lo que suena en Spotify y otros reproductores. No pide iniciar sesión.	Lit via Windows ce qui passe dans Spotify et d’autres lecteurs. Sans connexion.	Lê pelo Windows o que toca no Spotify e noutros leitores. Não pede sessão iniciada.	通过 Windows 读取 Spotify 等播放器的播放内容。无需登录。	Spotify などで再生中の曲を Windows 経由で読み取ります。ログインは不要です。
+Ver e controlar o que está tocando fora do Lume.	See and control what's playing outside Lume.	Ver y controlar lo que suena fuera de Lume.	Voir et contrôler ce qui joue hors de Lume.	Ver e controlar o que está a tocar fora do Lume.	查看并控制 Lume 之外正在播放的内容。	Lume 以外で再生中のものを表示・操作します。
+Ver	View	Ver	Voir		查看	表示
+Dados do Lume	Lume data	Datos de Lume	Données de Lume		Lume 数据	Lume のデータ
+Biblioteca, ajustes e capas guardadas neste PC.	Library, settings and covers kept on this PC.	Biblioteca, ajustes y portadas guardados en este PC.	Bibliothèque, réglages et pochettes gardés sur ce PC.	Biblioteca, definições e capas guardadas neste PC.	保存在这台电脑上的音乐库、设置和封面。	この PC に保存されたライブラリ、設定、ジャケット。
+Abrir pasta	Open folder	Abrir carpeta	Ouvrir le dossier		打开文件夹	フォルダーを開く
+Voltar aos ajustes de fábrica	Reset settings	Volver a los ajustes de fábrica	Réinitialiser les réglages	Repor as definições de origem	恢复默认设置	設定を初期化
+Tema, som, atalhos e o resto destas telas. Músicas, pastas, curtidas e conta ficam como estão.	Theme, sound, shortcuts and the rest of these screens. Songs, folders, likes and account stay as they are.	Tema, sonido, atajos y el resto de estas pantallas. Canciones, carpetas, Me gusta y cuenta quedan como están.	Thème, son, raccourcis et le reste de ces écrans. Titres, dossiers, J’aime et compte ne changent pas.	Tema, som, atalhos e o resto destes ecrãs. Músicas, pastas, gostos e conta ficam como estão.	主题、声音、快捷键及这些页面的其他设置。歌曲、文件夹、喜欢和账号保持不变。	テーマ、サウンド、ショートカットなど、この画面の設定が対象です。曲、フォルダー、高評価、アカウントはそのままです。
+Confirmar	Confirm	Confirmar	Confirmer		确认	確認
+Restaurar	Reset	Restaurar	Réinitialiser	Repor	恢复	初期化
+Ajustes de fábrica de volta	Settings are back to default	Ajustes de fábrica restaurados	Réglages d’origine rétablis	Definições de origem repostas	已恢复默认设置	設定を初期化しました
+Versão {}	Version {}	Versión {}	Version {}		版本 {}	バージョン {}
+O que sai do seu PC	What leaves your PC	Lo que sale de tu PC	Ce qui sort de votre PC		离开你电脑的数据	PC の外に送られるもの
+Suas buscas e o que você toca de lá, como no site.	Your searches and what you play from there, as on the site.	Tus búsquedas y lo que escuchas de allí, como en el sitio.	Vos recherches et ce que vous y écoutez, comme sur le site.	As suas pesquisas e o que toca de lá, como no site.	你的搜索和播放记录，与使用网站时相同。	検索内容とそこで再生した曲。サイトと同じです。
+Letras (LRCLIB)	Lyrics (LRCLIB)	Letras (LRCLIB)	Paroles (LRCLIB)		歌词（LRCLIB）	歌詞（LRCLIB）
+Artista, título e duração.	Artist, title and length.	Artista, título y duración.	Artiste, titre et durée.		艺人、标题和时长。	アーティスト、曲名、長さ。
+Capas (MusicBrainz)	Covers (MusicBrainz)	Portadas (MusicBrainz)	Pochettes (MusicBrainz)		封面（MusicBrainz）	ジャケット（MusicBrainz）
+Artista e álbum, só do que falta.	Artist and album, only for what's missing.	Artista y álbum, solo de lo que falta.	Artiste et album, seulement pour ce qui manque.		艺人和专辑，仅限缺少封面的。	足りないものだけ、アーティストとアルバム。
+Fotos dos artistas (YouTube Music)	Artist photos (YouTube Music)	Fotos de los artistas (YouTube Music)	Photos des artistes (YouTube Music)		艺人照片（YouTube Music）	アーティスト写真（YouTube Music）
+O nome dos artistas do seu PC.	The names of the artists on your PC.	El nombre de los artistas de tu PC.	Le nom des artistes de votre PC.		你电脑上的艺人名称。	PC にあるアーティスト名。
+A música que está tocando, no seu perfil.	The song that's playing, on your profile.	La canción que suena, en tu perfil.	Le titre en cours, sur votre profil.	A música que está a tocar, no seu perfil.	在你的个人资料中显示正在播放的歌曲。	再生中の曲をプロフィールに表示します。
+Ligado	On	Activado	Activé		开启	オン
+Desligado	Off	Desactivado	Désactivé		关闭	オフ
+Não há anúncio do Lume, conta do Lume nem coleta de uso. Seus arquivos de música nunca são enviados.	Lume has no ads, no Lume account and no usage tracking. Your music files are never sent.	Lume no tiene anuncios, ni cuenta propia, ni recopila datos de uso. Tus archivos de música nunca se envían.	Lume n’a ni publicité, ni compte Lume, ni suivi d’usage. Vos fichiers de musique ne sont jamais envoyés.	Não há anúncios do Lume, conta do Lume nem recolha de utilização. Os seus ficheiros de música nunca são enviados.	Lume 没有广告，没有 Lume 账号，也不收集使用数据。你的音乐文件绝不会被发送。	Lume には広告も専用アカウントも利用状況の収集もありません。音楽ファイルが送信されることはありません。
+Abrir {}	Open {}	Abrir {}	Ouvrir {}		打开 {}	{} を開く
+Mais à direita	Further right	Más a la derecha	Plus à droite		向右	右へ
+Mais à esquerda	Further left	Más a la izquierda	Plus à gauche		向左	左へ
+Talvez	Maybe	Quizá	Peut-être		待定	未確認
+No seu PC	On your PC	En tu PC	Sur votre PC		本机音乐	この PC
+Procurando músicas	Finding music	Buscando música	Recherche en cours	A procurar músicas	正在查找音乐	音楽を検索中
+Fechar tela da música	Close song screen	Cerrar pantalla de la canción	Fermer l’écran du titre	Fechar ecrã da música	关闭歌曲页面	再生画面を閉じる
+Abrir tela da música	Open song screen	Abrir pantalla de la canción	Ouvrir l’écran du titre	Abrir ecrã da música	打开歌曲页面	再生画面を開く
+Escolha uma música	Pick a song	Sin canción	Aucun titre	Sem música	选一首歌	曲を選択
+Anúncio  ·  a música vem em seguida	Ad  ·  the song comes next	Anuncio  ·  la canción viene enseguida	Publicité  ·  le titre arrive ensuite	Anúncio  ·  a música vem a seguir	广告  ·  歌曲随后播放	広告  ·  このあと曲が始まります
+Repetir a fila	Repeat the queue	Repetir la cola	Répéter la file		循环播放队列	キューをリピート
+Repetir só esta	Repeat this one	Repetir solo esta	Répéter ce titre		单曲循环	この曲をリピート
+Parar de repetir	Stop repeating	Dejar de repetir	Ne plus répéter		停止循环	リピートをやめる
+Ligar som	Unmute	Activar sonido	Rétablir le son		取消静音	ミュート解除
+Volume	Volume	Volumen	Volume		音量	音量
+Voltar ao PC	Back to this PC	Volver al PC	Revenir au PC		返回本机	PC に戻る
+A seguir	Up next	A continuación	À suivre		接下来播放	次に再生
+Tocando no {}	Playing on {}	Sonando en {}	Lecture sur {}	A tocar no {}	正在 {} 上播放	{} で再生中
+Voltar para a capa	Back to the cover	Volver a la portada	Revenir à la pochette		返回封面	ジャケットに戻る
+Procurando o clipe…	Looking for the video…	Buscando el videoclip…	Recherche du clip…	A procurar o clipe…	正在查找视频…	動画を探しています…
+Sem clipe	No video	Sin videoclip	Pas de clip		没有视频	動画なし
+Ver clipe	Watch video	Ver videoclip	Voir le clip		观看视频	動画を見る
+Ampliar	Enlarge	Ampliar	Agrandir		放大	拡大
+Baixar com o yt-dlp	Download with yt-dlp	Descargar con yt-dlp	Télécharger avec yt-dlp	Transferir com o yt-dlp	用 yt-dlp 下载	yt-dlp でダウンロード
+Tocando agora	Now playing	Sonando ahora	En cours de lecture	A tocar agora	正在播放	再生中
+{} de {}	{} of {}	{} de {}	{} sur {}		第 {} / {} 首	{} / {}
+> tocando	> playing	> sonando	> en lecture	> a tocar	> 播放中	> 再生中
+> em pausa	> paused	> en pausa	> en pause		> 已暂停	> 一時停止中
+som	sound	sonido	son		音频	音質
+Tudo	All	Todo	Tout		全部	すべて
+Playlists	Playlists	Playlists	Playlists		播放列表	プレイリスト
+No PC	On this PC	En el PC	Sur le PC		本机	PC 内
+Clipe	Video	Videoclip	Clip		视频	動画
+Música	Song	Canción	Titre		歌曲	曲
+Álbum	Album	Álbum	Album		专辑	アルバム
+Playlist	Playlist	Playlist	Playlist		播放列表	プレイリスト
+Indisponível	Unavailable	No disponible	Indisponible		不可用	利用できません
+{}  ·  Clipe	{}  ·  Video	{}  ·  Videoclip	{}  ·  Clip		{}  ·  视频	{}  ·  動画
+Baixar	Download	Descargar	Télécharger	Transferir	下载	ダウンロード
+Ir para o álbum	Go to album	Ir al álbum	Voir l’album		前往专辑	アルバムを開く
+Ver mais	See more	Ver más	Voir plus		查看更多	もっと見る
+O YouTube Music não respondeu	YouTube Music didn't answer	YouTube Music no respondió	YouTube Music n’a pas répondu		YouTube Music 没有响应	YouTube Music から応答がありません
+Confira a internet e tente de novo. As músicas do PC continuam funcionando.	Check your internet and try again. Songs on this PC still work.	Revisa tu internet e inténtalo de nuevo. La música del PC sigue funcionando.	Vérifiez votre connexion et réessayez. La musique du PC fonctionne toujours.	Verifique a internet e tente de novo. As músicas do PC continuam a funcionar.	请检查网络后重试。电脑上的歌曲仍可播放。	インターネット接続を確認して、もう一度試してください。PC の曲は引き続き再生できます。
+O YouTube Music não abriu esta página	YouTube Music didn't open this page	YouTube Music no abrió esta página	YouTube Music n’a pas ouvert cette page		YouTube Music 未能打开此页面	YouTube Music がこのページを開けませんでした
+O site respondeu com erro. Tente de novo daqui a pouco; a busca e as músicas do PC continuam funcionando.	The site answered with an error. Try again in a little while; search and songs on this PC still work.	El sitio respondió con un error. Inténtalo dentro de un rato; la búsqueda y la música del PC siguen funcionando.	Le site a répondu par une erreur. Réessayez dans un moment ; la recherche et la musique du PC fonctionnent toujours.	O site respondeu com erro. Tente de novo daqui a pouco; a pesquisa e as músicas do PC continuam a funcionar.	网站返回错误。请稍后重试；搜索和电脑上的歌曲仍可使用。	サイトがエラーを返しました。しばらくしてから試してください。検索と PC の曲は引き続き使えます。
+O YouTube pediu uma pausa	YouTube asked for a break	YouTube pidió una pausa	YouTube demande une pause		YouTube 要求暂停请求	YouTube が一時的に制限しています
+Foram muitos pedidos seguidos desta internet. Espere um pouco e tente de novo; as músicas do PC continuam funcionando.	Too many requests in a row from this connection. Wait a little and try again; songs on this PC still work.	Hubo muchas peticiones seguidas desde esta conexión. Espera un poco e inténtalo de nuevo; la música del PC sigue funcionando.	Trop de demandes à la suite depuis cette connexion. Attendez un peu et réessayez ; la musique du PC fonctionne toujours.	Foram muitos pedidos seguidos desta internet. Espere um pouco e tente de novo; as músicas do PC continuam a funcionar.	此网络连续请求过多。请稍等再试；电脑上的歌曲仍可播放。	この回線からの要求が続きすぎました。少し待ってから試してください。PC の曲は引き続き再生できます。
+O YouTube Music mudou alguma coisa	YouTube Music changed something	YouTube Music cambió algo	YouTube Music a changé quelque chose		YouTube Music 有所改动	YouTube Music の仕様が変わりました
+O site respondeu de um jeito que esta versão do Lume não conhece. Tente de novo; se continuar, é preciso atualizar o Lume.	The site answered in a way this version of Lume doesn't know. Try again; if it goes on, Lume needs an update.	El sitio respondió de una forma que esta versión de Lume no conoce. Inténtalo de nuevo; si sigue, hay que actualizar Lume.	Le site a répondu d’une façon que cette version de Lume ne connaît pas. Réessayez ; si cela continue, il faut mettre Lume à jour.	O site respondeu de uma forma que esta versão do Lume não conhece. Tente de novo; se continuar, é preciso atualizar o Lume.	网站的响应方式是此版本 Lume 无法识别的。请重试；如仍然如此，需要更新 Lume。	サイトの応答が、このバージョンの Lume では読み取れませんでした。もう一度試し、続くようなら Lume の更新が必要です。
+Tentar de novo	Try again	Reintentar	Réessayer		重试	もう一度試す
+Tente outro filtro ou outras palavras.	Try another filter or other words.	Prueba otro filtro u otras palabras.	Essayez un autre filtre ou d’autres mots.		试试其他筛选条件或关键词。	別のフィルターか言葉で試してください。
+Mas tem 1 arquivo em Talvez com esse nome.	But there is 1 file in Maybe with that name.	Pero hay 1 archivo en Quizá con ese nombre.	Mais il y a 1 fichier de ce nom dans Peut-être.	Mas há 1 ficheiro em Talvez com esse nome.	但“待定”中有 1 个同名文件。	ただし「未確認」にその名前のファイルが 1 件あります。
+Mas tem {} arquivos em Talvez com esse nome.	But there are {} files in Maybe with that name.	Pero hay {} archivos en Quizá con ese nombre.	Mais il y a {} fichiers de ce nom dans Peut-être.	Mas há {} ficheiros em Talvez com esse nome.	但“待定”中有 {} 个同名文件。	ただし「未確認」にその名前のファイルが {} 件あります。
+Nada na biblioteca	Nothing in the library	Nada en la biblioteca	Rien dans la bibliothèque		音乐库中没有内容	ライブラリにはありません
+Ver em Talvez	See in Maybe	Ver en Quizá	Voir dans Peut-être		在“待定”中查看	「未確認」で見る
+Nada no PC com esse nome	Nothing on this PC with that name	Nada en el PC con ese nombre	Rien à ce nom sur le PC		电脑上没有匹配的内容	PC にその名前のものはありません
+Os outros filtros buscam no YouTube Music.	The other filters search YouTube Music.	Los otros filtros buscan en YouTube Music.	Les autres filtres cherchent sur YouTube Music.	Os outros filtros pesquisam no YouTube Music.	其他筛选会搜索 YouTube Music。	ほかのフィルターは YouTube Music を検索します。
+Conecte o YouTube Music para buscar lá também, daqui mesmo.	Connect YouTube Music to search there too, right from here.	Conecta YouTube Music para buscar allí también, desde aquí mismo.	Connectez YouTube Music pour y chercher aussi, directement d’ici.	Ligue o YouTube Music para pesquisar lá também, daqui mesmo.	连接 YouTube Music，即可在这里一并搜索。	YouTube Music を接続すると、ここから検索できます。
+Conectar YouTube Music	Connect YouTube Music	Conectar YouTube Music	Connecter YouTube Music	Ligar o YouTube Music	连接 YouTube Music	YouTube Music を接続
+Traga o YouTube Music para cá	Bring YouTube Music here	Trae YouTube Music aquí	Amenez YouTube Music ici		把 YouTube Music 带到这里	YouTube Music をここで
+Busca, playlists e curtidas junto com as músicas do PC.	Search, playlists and likes together with the songs on this PC.	Búsqueda, playlists y Me gusta junto con la música del PC.	Recherche, playlists et J’aime avec la musique du PC.	Pesquisa, playlists e gostos junto com as músicas do PC.	搜索、播放列表和喜欢，与电脑上的歌曲在一起。	検索、プレイリスト、高評価を PC の曲と一緒に。
+O YouTube Music não respondeu.	YouTube Music didn't answer.	YouTube Music no respondió.	YouTube Music n’a pas répondu.		YouTube Music 没有响应。	YouTube Music から応答がありません。
+Conta  ⏷	Account  ⏷	Cuenta  ⏷	Compte  ⏷		账号  ⏷	アカウント  ⏷
+Buscar no YouTube Music	Search YouTube Music	Buscar en YouTube Music	Rechercher sur YouTube Music	Pesquisar no YouTube Music	搜索 YouTube Music	YouTube Music を検索
+Para você	For you	Para ti	Pour vous	Para si	为你推荐	おすすめ
+Atualizar com a sua conta	Refresh with your account	Actualizar con tu cuenta	Actualiser avec votre compte		用你的账号刷新	アカウントで更新
+Nada por aqui ainda	Nothing here yet	Aún no hay nada	Rien ici pour l’instant		这里还没有内容	まだ何もありません
+O que você salvar no YouTube Music aparece nesta página.	What you save on YouTube Music shows up on this page.	Lo que guardes en YouTube Music aparece en esta página.	Ce que vous enregistrez sur YouTube Music apparaît ici.	O que guardar no YouTube Music aparece nesta página.	你在 YouTube Music 中保存的内容会显示在这里。	YouTube Music で保存したものがここに表示されます。
+Suas músicas do YouTube Music, aqui no Lume	Your YouTube Music, right here in Lume	Tu música de YouTube Music, aquí en Lume	Votre YouTube Music, ici dans Lume	As suas músicas do YouTube Music, aqui no Lume	你的 YouTube Music，就在 Lume 里	YouTube Music を Lume の中で
+Busca, playlists e curtidas aparecem na tela do Lume. A página do Google abre uma vez, só para você entrar.	Search, playlists and likes show up on Lume's own screen. Google's page opens once, just for you to sign in.	La búsqueda, las playlists y los Me gusta aparecen en la pantalla de Lume. La página de Google se abre una vez, solo para que entres.	Recherche, playlists et J’aime s’affichent dans l’écran de Lume. La page de Google s’ouvre une seule fois, pour vous connecter.	Pesquisa, playlists e gostos aparecem no ecrã do Lume. A página da Google abre uma vez, só para iniciar sessão.	搜索、播放列表和喜欢都显示在 Lume 自己的界面中。Google 页面只在登录时打开一次。	検索、プレイリスト、高評価は Lume の画面に表示されます。Google のページはログイン時に一度だけ開きます。
+O Lume não vê sua senha. O login fica guardado só neste PC e dá para apagar em Ajustes.	Lume never sees your password. The sign-in is kept only on this PC and you can delete it in Settings.	Lume no ve tu contraseña. La sesión queda solo en este PC y se puede borrar en Ajustes.	Lume ne voit pas votre mot de passe. La connexion reste sur ce PC et peut être supprimée dans Réglages.	O Lume não vê a sua palavra-passe. A sessão fica guardada só neste PC e pode ser apagada em Definições.	Lume 看不到你的密码。登录信息只保存在这台电脑上，可在“设置”中删除。	Lume がパスワードを見ることはありません。ログイン情報はこの PC だけに保存され、「設定」で削除できます。
+Este não é um caminho oficial do Google. Pode parar quando o site mudar, e existe algum risco para a conta. Se você tem um canal, prefira entrar com outra.	This isn't an official Google route. It may stop when the site changes, and there is some risk to the account. If you have a channel, better sign in with another one.	Esta no es una vía oficial de Google. Puede dejar de funcionar cuando cambie el sitio, y hay cierto riesgo para la cuenta. Si tienes un canal, mejor entra con otra.	Ce n’est pas une voie officielle de Google. Elle peut cesser quand le site change, et il existe un certain risque pour le compte. Si vous avez une chaîne, préférez un autre compte.	Este não é um caminho oficial da Google. Pode parar quando o site mudar, e existe algum risco para a conta. Se tem um canal, prefira entrar com outra.	这不是 Google 的官方方式。网站改动时可能失效，并且对账号有一定风险。如果你有频道，建议使用其他账号登录。	これは Google 公式の方法ではありません。サイトの変更で使えなくなることがあり、アカウントにも多少のリスクがあります。チャンネルをお持ちの場合は別のアカウントをおすすめします。
+Usar sem conta	Use without an account	Usar sin cuenta	Utiliser sans compte		不登录使用	アカウントなしで使う
+Saindo desta conta para você entrar em outra…	Signing out so you can use another account…	Cerrando esta cuenta para que entres con otra…	Déconnexion pour passer à un autre compte…	A sair desta conta para entrar noutra…	正在退出此账号，以便登录其他账号…	別のアカウントに切り替えるためログアウトしています…
+Apagando os dados do YouTube Music…	Deleting the YouTube Music data…	Borrando los datos de YouTube Music…	Suppression des données de YouTube Music…	A apagar os dados do YouTube Music…	正在删除 YouTube Music 数据…	YouTube Music のデータを削除しています…
+YouTube Music conectado	YouTube Music connected	YouTube Music conectado	YouTube Music connecté	YouTube Music ligado	已连接 YouTube Music	YouTube Music に接続しました
+Cancelar	Cancel	Cancelar	Annuler		取消	キャンセル
+Confira a internet e tente de novo.	Check your internet and try again.	Revisa tu internet e inténtalo de nuevo.	Vérifiez votre connexion et réessayez.	Verifique a internet e tente de novo.	请检查网络后重试。	インターネット接続を確認して、もう一度試してください。
+A página do Google não abriu	Google's page didn't open	La página de Google no se abrió	La page de Google ne s’est pas ouverte	A página da Google não abriu	Google 页面未能打开	Google のページを開けませんでした
+Abrindo a página do Google	Opening Google's page	Abriendo la página de Google	Ouverture de la page de Google	A abrir a página da Google	正在打开 Google 页面	Google のページを開いています
+Você está em {}	You are on {}	Estás en {}	Vous êtes sur {}	Está em {}	你正在访问 {}	現在のページ：{}
+Toque uma música e as próximas entram aqui.	Play a song and the next ones come here.	Pon una canción y las siguientes entrarán aquí.	Lancez un titre et les suivants viendront ici.	Toque uma música e as seguintes entram aqui.	播放一首歌，后面的歌曲会出现在这里。	曲を再生すると、次の曲がここに入ります。
+Tirar da fila	Remove from queue	Quitar de la cola	Retirer de la file		移出队列	キューから削除
+sem duração	no length	sin duración	sans durée		没有时长	長さ不明
+curto demais	far too short	demasiado corto	beaucoup trop court		太短	短すぎる
+curto	short	corto	court		较短	短い
+duração de música	length of a song	duración de canción	durée d’un titre		时长像歌曲	曲らしい長さ
+muito longo	very long	muy largo	très long		很长	とても長い
+tem artista	has an artist	tiene artista	a un artiste		有艺人	アーティストあり
+tem álbum	has an album	tiene álbum	a un album		有专辑	アルバムあり
+tem capa	has a cover	tiene portada	a une pochette		有封面	ジャケットあり
+nome no formato artista e título	named like artist and title	nombre con artista y título	nom au format artiste et titre		名称为“艺人 - 标题”格式	「アーティスト - 曲名」形式の名前
+tem letra ao lado	has lyrics beside it	tiene letra al lado	a des paroles à côté		旁边有歌词文件	歌詞ファイルあり
+trilha sonora da Steam	Steam soundtrack	banda sonora de Steam	bande originale Steam	banda sonora da Steam	Steam 原声带	Steam のサウンドトラック
+pasta de música	music folder	carpeta de música	dossier de musique		音乐文件夹	音楽フォルダー
+pasta de gravações ou efeitos	recordings or effects folder	carpeta de grabaciones o efectos	dossier d’enregistrements ou d’effets		录音或音效文件夹	録音や効果音のフォルダー
+nome de gravação ou efeito	named like a recording or effect	nombre de grabación o efecto	nom d’enregistrement ou d’effet		名称像录音或音效	録音や効果音らしい名前
+poucas pistas	few clues	pocas pistas	peu d’indices		线索不足	手がかりが少ない
+Sem artista|cmd	Unknown artist	Sin artista	Sans artiste		Unknown artist	Unknown artist
+baixando|cmd	downloading	descargando	en cours	a transferir	downloading	downloading
+Pronto. A musica ja aparece no Lume. Pode fechar esta janela.|cmd	Done. The song already shows in Lume. You can close this window.	Listo. La cancion ya aparece en Lume. Puedes cerrar esta ventana.	Termine. Le titre est deja dans Lume. Vous pouvez fermer cette fenetre.		Done. The song already shows in Lume. You can close this window.	Done. The song already shows in Lume. You can close this window.
+Nao deu certo. O motivo esta na mensagem acima.|cmd	It did not work. The reason is in the message above.	No funciono. El motivo esta en el mensaje de arriba.	Echec. La raison est dans le message ci-dessus.		It did not work. The reason is in the message above.	It did not work. The reason is in the message above.
+Se o YouTube pediu para confirmar que voce nao e um robo, tente outra hora.|cmd	If YouTube asked you to confirm you are not a robot, try again later.	Si YouTube pidio confirmar que no eres un robot, prueba mas tarde.	Si YouTube demande de confirmer que vous n'etes pas un robot, reessayez plus tard.	Se o YouTube pediu para confirmar que nao e um robo, tente mais tarde.	If YouTube asked you to confirm you are not a robot, try again later.	If YouTube asked you to confirm you are not a robot, try again later.
+Nao entregue seus cookies nem a sua conta ao yt-dlp: ela pode ser bloqueada.|cmd	Do not give yt-dlp your cookies or your account: it can be blocked.	No le des tus cookies ni tu cuenta a yt-dlp: puede ser bloqueada.	Ne donnez ni vos cookies ni votre compte a yt-dlp : il peut etre bloque.	Nao entregue os seus cookies nem a sua conta ao yt-dlp: ela pode ser bloqueada.	Do not give yt-dlp your cookies or your account: it can be blocked.	Do not give yt-dlp your cookies or your account: it can be blocked.
+Essa música não tem um endereço que dê para baixar	That song has no address that can be downloaded	Esa canción no tiene una dirección que se pueda descargar	Ce titre n’a pas d’adresse téléchargeable	Essa música não tem um endereço que dê para transferir	这首歌没有可下载的地址	その曲にはダウンロードできるアドレスがありません
+Não consegui criar a pasta dos downloads	I couldn't create the downloads folder	No pude crear la carpeta de descargas	Impossible de créer le dossier des téléchargements	Não consegui criar a pasta das transferências	无法创建下载文件夹	ダウンロードフォルダーを作れませんでした
+Não consegui preparar o download	I couldn't prepare the download	No pude preparar la descarga	Impossible de préparer le téléchargement	Não consegui preparar a transferência	无法准备下载	ダウンロードの準備ができませんでした
+O yt-dlp está numa pasta que o Lume não consegue usar	yt-dlp is in a folder Lume can't use	yt-dlp está en una carpeta que Lume no puede usar	yt-dlp est dans un dossier que Lume ne peut pas utiliser		yt-dlp 位于 Lume 无法使用的文件夹中	yt-dlp が Lume の使えないフォルダーにあります
+O Windows não abriu a janela do download	Windows didn't open the download window	Windows no abrió la ventana de descarga	Windows n’a pas ouvert la fenêtre de téléchargement	O Windows não abriu a janela da transferência	Windows 未能打开下载窗口	ダウンロードのウィンドウを開けませんでした
+Arquivo não encontrado. Ele pode ter mudado de pasta.	File not found. It may have moved to another folder.	Archivo no encontrado. Puede haber cambiado de carpeta.	Fichier introuvable. Il a peut-être changé de dossier.	Ficheiro não encontrado. Pode ter mudado de pasta.	找不到文件。它可能已移动到其他文件夹。	ファイルが見つかりません。別のフォルダーに移動した可能性があります。
+O Lume não conseguiu abrir o áudio deste arquivo.	Lume couldn't open the audio in this file.	Lume no pudo abrir el audio de este archivo.	Lume n’a pas pu ouvrir l’audio de ce fichier.	O Lume não conseguiu abrir o áudio deste ficheiro.	Lume 无法打开此文件的音频。	このファイルの音声を開けませんでした。
+Nenhuma saída de som encontrada.	No sound output found.	No se encontró ninguna salida de sonido.	Aucune sortie audio trouvée.		找不到声音输出设备。	音声出力が見つかりません。
+O Windows não liberou a saída de som.	Windows didn't release the sound output.	Windows no liberó la salida de sonido.	Windows n’a pas libéré la sortie audio.	O Windows não libertou a saída de som.	Windows 未释放声音输出设备。	Windows の音声出力を使えませんでした。
+A fila está vazia.	The queue is empty.	La cola está vacía.	La file est vide.		播放队列为空。	キューは空です。
+estéreo	stereo	estéreo	stéréo		立体声	ステレオ
+taxa original	original rate	frecuencia original	fréquence d’origine		原始采样率	元のレート
+A saída de som mudou. A música ficou em pausa.	The sound output changed. The song is paused.	La salida de sonido cambió. La canción quedó en pausa.	La sortie audio a changé. Le titre est en pause.		声音输出已更改。歌曲已暂停。	音声出力が変わったため、一時停止しました。
+Vários artistas	Various artists	Varios artistas	Artistes divers		群星	さまざまなアーティスト
+Minha letra	My font	Mi fuente	Ma police	A minha letra	我的字体	マイフォント
+A janela do Lume não abriu.	The Lume window didn't open.	La ventana de Lume no se abrió.	La fenêtre de Lume ne s’est pas ouverte.		Lume 窗口未能打开。	Lume のウィンドウを開けませんでした。
+sem placa de vídeo	no graphics card	sin tarjeta gráfica	sans carte graphique	sem placa gráfica	无独立显卡	グラフィックカードなし
+{}, {} GB de memória	{}, {} GB of memory	{}, {} GB de memoria	{}, {} Go de mémoire		{}，{} GB 内存	{}、メモリ {} GB
+Outro player	Another player	Otro reproductor	Autre lecteur	Outro leitor	其他播放器	ほかのプレーヤー
+Vídeos	Videos	Vídeos	Vidéos		视频	ビデオ
+Documentos	Documents	Documentos	Documents		文档	ドキュメント
+Área de trabalho	Desktop	Escritorio	Bureau	Ambiente de trabalho	桌面	デスクトップ
+Trilhas da Steam	Steam soundtracks	Bandas sonoras de Steam	Bandes originales Steam	Bandas sonoras da Steam	Steam 原声带	Steam のサウンドトラック
+Jogos da Steam	Steam games	Juegos de Steam	Jeux Steam		Steam 游戏	Steam のゲーム
+PICO	PEAK	PICO	CRÊTE		峰值	ピーク
+MÉDIA	AVERAGE	MEDIA	MOYENNE		平均	平均
+Essa lista só tem músicas explícitas, e elas estão escondidas	That list only has explicit songs, and they're hidden	Esa lista solo tiene canciones explícitas, y están ocultas	Cette liste n’a que des titres explicites, et ils sont masqués		该列表只有露骨歌曲，已被隐藏	このリストは露骨な表現の曲だけで、非表示になっています
+Essa lista não tem músicas que toquem aqui	That list has no songs that play here	Esa lista no tiene canciones que suenen aquí	Cette liste n’a aucun titre lisible ici		该列表没有可在此播放的歌曲	このリストにはここで再生できる曲がありません
+Pulei uma música explícita	Skipped an explicit song	Salté una canción explícita	Titre explicite sauté	Saltei uma música explícita	已跳过一首露骨歌曲	露骨な表現の曲をスキップしました
+É a alta do Premium.	It's Premium high quality.	Es la alta de Premium.	C’est la haute qualité Premium.		这是 Premium 高音质。	Premium の高音質です。
+A alta do Premium está desligada.	Premium high quality is off.	La alta de Premium está desactivada.	La haute qualité Premium est désactivée.		Premium 高音质已关闭。	Premium の高音質はオフです。
+A alta precisa de conta Premium.	High quality needs a Premium account.	La alta necesita una cuenta Premium.	La haute qualité demande un compte Premium.		高音质需要 Premium 账号。	高音質には Premium アカウントが必要です。
+A alta precisa do Premium, e o YouTube diz que esta conta não tem.	High quality needs Premium, and YouTube says this account doesn't have it.	La alta necesita Premium, y YouTube dice que esta cuenta no lo tiene.	La haute qualité demande Premium, et YouTube indique que ce compte ne l’a pas.		高音质需要 Premium，而 YouTube 显示此账号没有。	高音質には Premium が必要ですが、このアカウントにはないと YouTube が示しています。
+Ainda não deu para saber se a conta tem Premium.	It isn't clear yet whether the account has Premium.	Aún no se sabe si la cuenta tiene Premium.	On ne sait pas encore si le compte a Premium.		尚无法确定此账号是否有 Premium。	アカウントに Premium があるか、まだ分かりません。
+Com o clipe aberto, vale o som do clipe.	With the video open, the video's own sound is used.	Con el videoclip abierto, vale el sonido del videoclip.	Quand le clip est ouvert, c’est le son du clip qui compte.		打开视频时使用视频的声音。	動画を開いているときは動画の音声になります。
+Procurando a alta do Premium.	Looking for Premium high quality.	Buscando la alta de Premium.	Recherche de la haute qualité Premium.	A procurar a alta do Premium.	正在获取 Premium 高音质。	Premium の高音質を探しています。
+O YouTube não mandou a alta do Premium para o Lume.	YouTube didn't send Premium high quality to Lume.	YouTube no envió la alta de Premium a Lume.	YouTube n’a pas envoyé la haute qualité Premium à Lume.		YouTube 没有向 Lume 提供 Premium 高音质。	YouTube から Premium の高音質が届きませんでした。
+Esta música não veio na alta.	This song didn't come in high quality.	Esta canción no llegó en alta.	Ce titre n’est pas arrivé en haute qualité.		这首歌没有高音质版本。	この曲は高音質では届きませんでした。
+Áudio	Audio	Audio	Audio		音频	音声
+Não deu para abrir essa lista agora	That list can't be opened right now	No se pudo abrir esa lista ahora	Impossible d’ouvrir cette liste pour l’instant		现在无法打开该列表	今はそのリストを開けません
+Não deu para tocar essa lista agora	That list can't be played right now	No se pudo reproducir esa lista ahora	Impossible de lire cette liste pour l’instant		现在无法播放该列表	今はそのリストを再生できません
+O YouTube pediu uma pausa. Tente o clipe mais tarde	YouTube asked for a break. Try the video later	YouTube pidió una pausa. Prueba el videoclip más tarde	YouTube demande une pause. Réessayez le clip plus tard		YouTube 要求暂停请求。请稍后再试视频	YouTube が一時的に制限しています。動画はあとで試してください
+Não achei um clipe dessa música	I couldn't find a video for this song	No encontré un videoclip de esta canción	Aucun clip trouvé pour ce titre	Não encontrei um clipe desta música	没有找到这首歌的视频	この曲の動画は見つかりませんでした
+Não consegui procurar o clipe agora	I couldn't look for the video right now	No pude buscar el videoclip ahora	Impossible de chercher le clip pour l’instant		现在无法查找视频	今は動画を探せませんでした
+A curtida ficou no Lume, mas não chegou à sua conta	The like stayed in Lume but didn't reach your account	El Me gusta quedó en Lume, pero no llegó a tu cuenta	Le J’aime est resté dans Lume, sans atteindre votre compte	O gosto ficou no Lume, mas não chegou à sua conta	喜欢已保存在 Lume 中，但未同步到你的账号	高評価は Lume に残りましたが、アカウントには届きませんでした
+O login anterior ainda está sendo apagado. Feche e abra o Lume para terminar.	The previous sign-in is still being deleted. Close and reopen Lume to finish.	La sesión anterior aún se está borrando. Cierra y abre Lume para terminar.	L’ancienne connexion est encore en cours de suppression. Fermez et rouvrez Lume pour terminer.	A sessão anterior ainda está a ser apagada. Feche e abra o Lume para terminar.	之前的登录信息仍在删除中。请关闭并重新打开 Lume 以完成。	前回のログイン情報を削除中です。Lume を開き直すと完了します。
+Sua conta saiu do YouTube Music. Entre de novo quando quiser.	Your account signed out of YouTube Music. Sign in again whenever you like.	Tu cuenta salió de YouTube Music. Entra de nuevo cuando quieras.	Votre compte est déconnecté de YouTube Music. Reconnectez-vous quand vous voulez.	A sua conta saiu do YouTube Music. Entre de novo quando quiser.	你的账号已退出 YouTube Music。可随时重新登录。	アカウントが YouTube Music からログアウトしました。いつでもログインし直せます。
+Essa música não começou. Confira a internet ou tente outra.	That song didn't start. Check your internet or try another.	Esa canción no empezó. Revisa tu internet o prueba otra.	Ce titre n’a pas démarré. Vérifiez votre connexion ou essayez-en un autre.	Essa música não começou. Verifique a internet ou tente outra.	这首歌未能开始播放。请检查网络或换一首。	その曲を再生できませんでした。接続を確認するか、別の曲を試してください。
+Esse clipe só toca no site do YouTube	That video only plays on the YouTube site	Ese videoclip solo se ve en el sitio de YouTube	Ce clip n’est lisible que sur le site YouTube		该视频只能在 YouTube 网站播放	その動画は YouTube のサイトでのみ再生できます
+Essa música só toca no site do YouTube	That song only plays on the YouTube site	Esa canción solo suena en el sitio de YouTube	Ce titre n’est lisible que sur le site YouTube		这首歌只能在 YouTube 网站播放	その曲は YouTube のサイトでのみ再生できます
+O equalizador não funcionou no player do YouTube. As músicas do PC continuam com ele.	The equalizer didn't work in the YouTube player. Songs on this PC still use it.	El ecualizador no funcionó en el reproductor de YouTube. La música del PC sigue con él.	L’égaliseur n’a pas fonctionné dans le lecteur YouTube. La musique du PC le garde.	O equalizador não funcionou no leitor do YouTube. As músicas do PC continuam com ele.	均衡器在 YouTube 播放器中无效。电脑上的歌曲仍会使用它。	YouTube プレーヤーではイコライザーが動きませんでした。PC の曲では引き続き使えます。
+Largo	Wide	Ancho	Large		宽	ワイド
+Só ícones	Icons only	Solo iconos	Icônes seules		仅图标	アイコンのみ
+No alto	At the top	Arriba	En haut	No topo	顶部	上
+À direita	On the right	A la derecha	À droite		右侧	右
+Inteira	Full	Completa	Entière		完整	全幅
+Flutuante	Floating	Flotante	Flottante		悬浮	フローティング
+Fina	Thin	Fina	Fine		细	細め
+Painel ao lado	Side panel	Panel lateral	Panneau latéral		侧边面板	横のパネル
+Destaque	Highlight	Destacado	À la une		焦点	ハイライト
+Mosaico	Mosaic	Mosaico	Mosaïque		马赛克	モザイク
+Prateleira	Shelf	Estantería	Étagère		架子	棚
+Índice	Index	Índice	Index		目录	目次
+Com capa	With cover	Con portada	Avec pochette		带封面	ジャケット付き
+Compacta	Compact	Compacta	Compacte		紧凑	コンパクト
+Cartões	Cards	Tarjetas	Cartes		卡片	カード
+Capa	Cover	Portada	Pochette		封面	ジャケット
+Vinil	Vinyl	Vinilo	Vinyle		黑胶唱片	レコード
+Fita	Cassette	Casete	Cassette		磁带	カセット
+Cartaz	Poster	Cartel	Affiche		海报	ポスター
+Letra gigante	Giant lyrics	Letra gigante	Paroles géantes		巨幅歌词	大きな歌詞
+Aparelho	Stereo system	Equipo	Chaîne hi-fi	Aparelhagem	音响	オーディオ機器
+Revista	Magazine	Revista	Magazine		杂志	雑誌
+Órbita	Orbit	Órbita	Orbite		轨道	軌道
+Foto	Photo	Foto	Photo		照片	写真
+Terminal	Terminal	Terminal	Terminal		终端	ターミナル
+Buraco negro	Black hole	Agujero negro	Trou noir		黑洞	ブラックホール
+Luz da capa	Cover glow	Luz de la portada	Lueur de la pochette		封面光晕	ジャケットの光
+Liso	Plain	Liso	Uni		纯色	無地
+Capa desfocada	Blurred cover	Portada difuminada	Pochette floue		模糊封面	ぼかしたジャケット
+Aurora	Aurora	Aurora	Aurore		极光	オーロラ
+Degradê	Gradient	Degradado	Dégradé	Gradiente	渐变	グラデーション
+Horizonte neon	Neon horizon	Horizonte neón	Horizon néon	Horizonte néon	霓虹地平线	ネオンの地平線
+Raios	Rays	Rayos	Rayons		光线	放射光
+Minha imagem	My picture	Mi imagen	Mon image	A minha imagem	我的图片	自分の画像
+Espaço	Space	Espacio	Espace		太空	宇宙
+Nada	Nothing	Nada	Rien		无	なし
+Poeira	Dust	Polvo	Poussière		微尘	ほこり
+Estrelas	Stars	Estrellas	Étoiles		星星	星
+Neve	Snow	Nieve	Neige		雪花	雪
+Brasas	Embers	Brasas	Braises		火星	火の粉
+Bolhas	Bubbles	Burbujas	Bulles		气泡	泡
+Chuva	Rain	Lluvia	Pluie		雨滴	雨
+Confete	Confetti	Confeti	Confettis	Confetes	彩纸	紙吹雪
+Cometas	Comets	Cometas	Comètes		彗星	彗星
+Nenhuma	None	Ninguna	Aucune		无	なし
+Papel	Paper	Papel	Papier		纸张	紙
+Linhas de TV	TV lines	Líneas de TV	Lignes de télé		电视扫描线	走査線
+Retícula	Halftone	Semitono	Trame		网点	網点
+Metal escovado	Brushed metal	Metal cepillado	Métal brossé		拉丝金属	ヘアライン金属
+Nenhum	None	Ninguno	Aucun		无	なし
+Barras	Bars	Barras	Barres		柱状	バー
+Espelhado	Mirrored	Reflejado	Miroir		镜像	ミラー
+Onda	Wave	Onda	Onde		波形	波
+Luzes	Lights	Luces	Voyants		灯光	ライト
+Direto	Instant	Directo	Direct		直接	すぐに
+Suave	Smooth	Suave	Doux		柔和	なめらか
+Deslizar	Slide	Deslizar	Glisser		滑动	スライド
+Subir	Rise	Subir	Monter		上升	上昇
+Aproximar	Zoom	Acercar	Zoom		缩放	ズーム
+Cortina	Curtain	Cortina	Rideau		幕布	カーテン
+Varredura	Sweep	Barrido	Balayage	Varrimento	扫过	スイープ
+Virar	Flip	Girar	Retourner		翻转	反転
+Cair	Drop	Caer	Tomber		落下	落下
+Engolir	Swallow	Tragar	Engloutir		吞没	吸い込む
+Cheio	Filled	Relleno	Plein		填充	塗りつぶし
+Contorno	Outline	Contorno	Contour		描边	枠線
+Vidro	Glass	Cristal	Verre		玻璃	ガラス
+Sombra dura	Hard shadow	Sombra dura	Ombre dure		硬阴影	くっきりした影
+Relevo	Relief	Relieve	Relief		浮雕	浮き彫り
+Redondo	Round	Redondo	Rond		圆形	丸
+Quadrado	Square	Cuadrado	Carré		方形	四角
+Aro	Ring	Aro	Anneau		圆环	リング
+Só o ícone	Icon only	Solo el icono	Icône seule		仅图标	アイコンのみ
+Linha	Line	Línea	Ligne		细线	線
+Grossa	Thick	Gruesa	Épaisse		粗	太め
+Blocos	Blocks	Bloques	Blocs		方块	ブロック
+Levanta	Lifts	Se levanta	Se soulève		浮起	浮き上がる
+Acende	Lights up	Se ilumina	S’illumine		发光	光る
+Cresce	Grows	Crece	Grandit		放大	大きくなる
+Brasa	Ember	Brasa	Braise		余烬	残り火
+Vitrola	Turntable	Tocadiscos	Platine	Gira-discos	唱机	レコードプレーヤー
+Neon	Neon	Neón	Néon	Néon	霓虹	ネオン
+Bloco	Block	Bloque	Bloc		色块	ブロック
+Hi-Fi	Hi-Fi	Hi-Fi	Hi-Fi		Hi-Fi	Hi-Fi
+Polaroid	Polaroid	Polaroid	Polaroid		拍立得	ポラロイド
+Meia-noite	Midnight	Medianoche	Minuit		午夜	真夜中
+Mata	Forest	Bosque	Forêt		森林	森
+Ameixa	Plum	Ciruela	Prune		李子	プラム
+Maré	Tide	Marea	Marée		潮汐	潮
+Cereja	Cherry	Cereza	Cerise		樱桃	チェリー
+Grafite	Graphite	Grafito	Graphite		石墨	グラファイト
+Breu	Pitch black	Negro total	Noir profond		漆黑	漆黒
+Neblina	Mist	Neblina	Brume		薄雾	霧
+Sálvia	Sage	Salvia	Sauge		鼠尾草	セージ
+Algodão	Cotton	Algodón	Coton		棉花	コットン
+Reto	Flat	Plano	Neutre		平直	フラット
+Grave forte	Strong bass	Graves fuertes	Basses fortes	Graves fortes	强劲低音	低音強調
+Voz	Voice	Voz	Voix		人声	ボーカル
+Brilho	Bright	Brillo	Brillant		明亮	ブライト
+Rock	Rock	Rock	Rock		摇滚	ロック
+Eletrônica	Electronic	Electrónica	Électronique	Eletrónica	电子	エレクトロニック
+Funk e rap	Funk and rap	Funk y rap	Funk et rap		放克和说唱	ファンクとラップ
+Acústico	Acoustic	Acústico	Acoustique		原声	アコースティック
+Noite	Night	Noche	Nuit		夜间	ナイト
+Músicas|pasta	Music	Música	Musique	Música	音乐	ミュージック
+O Discord recusou a conexão.	Discord refused the connection.	Discord rechazó la conexión.	Discord a refusé la connexion.	O Discord recusou a ligação.	Discord 拒绝了连接。	Discord に接続を拒否されました。
