@@ -631,12 +631,26 @@ impl App {
         d::text(f.ui, f.x + 64., f.y + 24., f.w, "Lume", title(26.), hue().text);
         d::text(f.ui, f.x + 64., f.y + 50., f.w, &trf("Versão {}", &[&(env!("CARGO_PKG_VERSION"))]), font(13.5), hue().sub);
         f.y += 88.;
+        if f.switch(tr("Avisar sobre novas versões"), tr("Consulta as versões do GitHub, inclusive betas, uma vez a cada 24 horas. Não baixa nem instala."), self.prefs.updates) {
+            self.prefs.updates = !self.prefs.updates;
+            self.dirty = true
+        }
+        if f.button(tr("Versões do Lume"), tr("O botão usa o resultado do dia se já houve uma consulta."), if self.updates.busy() { tr("Verificando…") } else { tr("Verificar agora") }, false) && !self.updates.busy() {
+            self.updates.request();
+            f.ui.ctx().request_repaint()
+        }
+        if let Some(v) = self.updates.newer()
+            && f.button(&trf("Versão {}", &[&v]), "", tr("Abrir no GitHub"), true)
+        {
+            system::open(lume::updates::PAGE)
+        }
         f.head(tr("O que sai do seu PC"));
         for (on, name, sub) in [
             (self.prefs.tube, "YouTube Music", tr("Suas buscas e o que você toca de lá, como no site.")),
             (self.prefs.timed_lyrics, tr("Letras (LRCLIB)"), tr("Artista, título e duração.")),
             (self.prefs.online_covers, tr("Capas (MusicBrainz)"), tr("Artista e álbum, só do que falta.")),
             (self.prefs.faces, tr("Fotos dos artistas (YouTube Music)"), tr("O nome dos artistas do seu PC.")),
+            (self.prefs.updates, "GitHub", tr("Consulta de versões, sem dados da biblioteca.")),
             (self.prefs.discord, "Discord", tr("A música que está tocando, no seu perfil.")),
         ] {
             let (q, end) = f.row(name, sub, 90., 0.);

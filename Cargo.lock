@@ -2348,6 +2348,7 @@ dependencies = [
  "reqwest",
  "rfd",
  "rodio",
+ "semver",
  "serde",
  "serde_json",
  "skrifa",

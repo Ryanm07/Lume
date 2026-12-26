@@ -96,6 +96,7 @@ pub struct App {
     dir: PathBuf,
     prefs: Prefs,
     lib: Library,
+    updates: lume::updates::Updates,
     lists: lists::Lists,
     engine: Engine,
     now: Now,
@@ -305,6 +306,7 @@ impl App {
             was_max: false,
             old_volume: 0.7,
             tint: hue().ember,
+            updates: lume::updates::Updates::new(&dir),
             lists: lists::Lists::new(&dir),
             dir,
             prefs,
@@ -1647,6 +1649,9 @@ impl App {
 impl lume::window::App for App {
     fn logic(&mut self, ctx: &Context, window: &Window) {
         self.poll(ctx);
+        if let Some(message) = self.updates.poll(ctx, self.prefs.updates) {
+            self.say(ctx, message)
+        }
         self.tick_extras(ctx);
         self.web.keep_up(window);
         if window.is_minimized() == Some(true) {
