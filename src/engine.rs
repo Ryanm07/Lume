@@ -136,6 +136,35 @@ impl Iterator for Tap {
         Some(self.eq.run(x))
     }
 }
+/// Gravação quadro a quadro: a música anda junto com a imagem, não com o relógio.
+#[cfg(feature = "roteiro")]
+pub static FILM: Mutex<Option<Film>> = Mutex::new(None);
+#[cfg(feature = "roteiro")]
+pub struct Film {
+    pos: f32,
+    tap: Tap,
+}
+#[cfg(feature = "roteiro")]
+impl Engine {
+    pub fn film(&self, from: f32) {
+        self.send(Cmd::Pause);
+        let path = self.now.lock().unwrap().path.clone().expect("música");
+        let mut f = Film { pos: 0., tap: Tap::new(decode(&path).unwrap(), self.loud.clone(), self.eq.clone()) };
+        f.step(from);
+        *FILM.lock().unwrap() = Some(f)
+    }
+}
+#[cfg(feature = "roteiro")]
+impl Film {
+    pub fn step(&mut self, secs: f32) {
+        let per = self.tap.src.sample_rate().get() as f64 * self.tap.src.channels().get() as f64;
+        let n = |t: f32| (t as f64 * per).round() as usize;
+        for _ in n(self.pos)..n(self.pos + secs) {
+            self.tap.next();
+        }
+        self.pos += secs
+    }
+}
 impl Source for Tap {
     fn current_span_len(&self) -> Option<usize> {
         self.src.current_span_len()
@@ -587,6 +616,10 @@ impl Engine {
         self.tx.clone()
     }
     pub fn now(&self) -> Now {
+        #[cfg(feature = "roteiro")]
+        if let Some(f) = &*FILM.lock().unwrap() {
+            return Now { pos: f.pos, playing: true, ..self.now.lock().unwrap().clone() };
+        }
         self.now.lock().unwrap().clone()
     }
     pub fn take_error(&self) -> Option<String> {

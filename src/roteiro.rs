@@ -16,11 +16,14 @@ pub struct Play {
     sleeping: bool,
     cost: Vec<f32>,
     hwnd: isize,
+    /// Tempo inventado da gravação quadro a quadro e quem recebe as imagens.
+    clock: Option<f64>,
+    reel: Arc<std::sync::Mutex<Option<std::process::Child>>>,
 }
 impl Play {
     pub fn new(app: App, s: Option<String>) -> Self {
         let steps = s.unwrap_or_default().split(';').filter(|x| !x.is_empty()).map(|x| x.split_once(':').map(|(a, b)| (a.to_owned(), b.to_owned())).unwrap_or((x.to_owned(), String::new()))).collect();
-        Self { app, steps, at: 0, until: 0., phase: 0, saving: Default::default(), sleeping: false, cost: vec![], hwnd: 0 }
+        Self { app, steps, at: 0, until: 0., phase: 0, saving: Default::default(), sleeping: false, cost: vec![], hwnd: 0, clock: None, reel: Default::default() }
     }
 }
 impl lume::window::App for Play {
@@ -48,6 +51,23 @@ impl lume::window::App for Play {
         }
         // O mouse da pessoa não interfere.
         raw.events.clear();
+        if let Some(t) = &mut self.clock {
+            *t += 1. / 60.;
+            raw.time = Some(*t);
+            if let Some(f) = &mut *lume::engine::FILM.lock().unwrap() {
+                f.step(1. / 60.)
+            }
+            if self.reel.lock().unwrap().is_some() {
+                let reel = self.reel.clone();
+                ctx.send_viewport_cmd(ViewportCommand::Screenshot(ScreenshotCallback::new(move |im| {
+                    use std::io::Write;
+                    if let Some(c) = &mut *reel.lock().unwrap() {
+                        let b: &[u8] = unsafe { std::slice::from_raw_parts(im.pixels.as_ptr().cast(), im.pixels.len() * 4) };
+                        c.stdin.as_mut().unwrap().write_all(b).expect("ffmpeg")
+                    }
+                })))
+            }
+        }
         let now = raw.time.unwrap_or_default();
         if self.sleeping && now < self.until {
             ctx.request_repaint_after(std::time::Duration::from_secs_f64(self.until - now + 0.01))
@@ -110,6 +130,39 @@ impl lume::window::App for Play {
                 raw.events.push(Event::ModifiersChanged(Modifiers::NONE))
             }
             "tamanho" => ctx.send_viewport_cmd(ViewportCommand::InnerSize(vec2(nums[0], nums[1]))),
+            // Daqui em diante o tempo e a música andam 1/60 por quadro.
+            "relogio" => {
+                self.clock = Some(now);
+                self.app.film(nums[0])
+            }
+            "filma" => {
+                use std::os::windows::process::CommandExt;
+                let q = ctx.content_rect().size() * ctx.pixels_per_point();
+                eprintln!("filma {v}: {:.4} {q:?}", self.app.heard());
+                let c = std::process::Command::new("ffmpeg")
+                    .args(["-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", &format!("{}x{}", q.x.round(), q.y.round()), "-r", "60", "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"])
+                    .args(["-c:v", "h264_nvenc", "-preset", "p5", "-rc", "constqp", "-qp", "13", "-g", "15", "-bf", "0", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", &v])
+                    // Sem abrir janela preta na tela da pessoa.
+                    .creation_flags(0x0800_0000)
+                    .stdin(std::process::Stdio::piped())
+                    .spawn()
+                    .expect("ffmpeg");
+                *self.reel.lock().unwrap() = Some(c)
+            }
+            "corta" => {
+                eprintln!("corta: {:.4}", self.app.heard());
+                if let Some(mut c) = self.reel.lock().unwrap().take() {
+                    drop(c.stdin.take());
+                    c.wait().unwrap();
+                }
+            }
+            // Tela maior para gravar de perto sem perder nitidez.
+            "zoom" => ctx.set_zoom_factor(nums[0]),
+            // Troca o tema e anota o ponto da música, para acertar a gravação depois.
+            "marca" => {
+                eprintln!("marca {v}: {:.4}", self.app.heard());
+                self.app.dress(&v)
+            }
             "placa" => lume::window::LOSE.store(true, Relaxed),
             "minimiza" => ctx.send_viewport_cmd(ViewportCommand::Minimized(true)),
             "medida" => ctx.input(|i| {

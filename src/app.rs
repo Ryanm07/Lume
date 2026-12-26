@@ -379,6 +379,14 @@ impl App {
         }
     }
     #[cfg(feature = "roteiro")]
+    pub fn heard(&self) -> f32 {
+        self.engine.now().pos
+    }
+    #[cfg(feature = "roteiro")]
+    pub fn film(&self, from: f32) {
+        self.engine.film(from)
+    }
+    #[cfg(feature = "roteiro")]
     pub fn describe(&self) -> String {
         let n = self.engine.now();
         format!(
