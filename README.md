@@ -16,7 +16,7 @@ Player de música para Windows, feito em Rust. Toca o que está no seu PC, acomp
 - **Mini player, timer para dormir e atalhos** que você mesmo define.
 - **Outros players:** mostra e controla o que toca no Spotify e em outros programas, pelo próprio Windows.
 - **Discord:** mostra no seu perfil a música que está tocando, se você ligar.
-- **YouTube Music:** busca, playlists e curtidas dentro do Lume. Leia o aviso mais abaixo.
+- **YouTube Music:** busca, playlists e curtidas dentro do Lume. Opcional, com ou sem conta.
 - **Downloads:** usa o [yt-dlp](https://github.com/yt-dlp/yt-dlp) que você instalar. O Lume não vem com ele. Baixe só o que você tem direito de baixar.
 - **7 idiomas:** português do Brasil e de Portugal, inglês, espanhol, francês, chinês e japonês. Muda em **Ajustes > Idioma**. As traduções ficam em `src/lang.tsv`, uma linha por texto; ainda sem revisão de nativos, então correções são bem-vindas.
 - **Leve:** a tela é desenhada direto pelo Direct3D, sem navegador. O WebView2 só entra quando você usa o YouTube Music.
@@ -87,15 +87,14 @@ O Lume não tem servidor, conta própria nem coleta de uso. Biblioteca, ajustes,
 
 As consultas automáticas vêm desligadas. A lista também aparece em **Ajustes > Sobre**. Playlists e análise de volume funcionam localmente. A inicialização usa o valor `Lume.Player` em `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, removido ao desligar a opção.
 
-## Aviso sobre o YouTube Music
+## Sobre o YouTube Music
 
-O Lume **não é um produto do Google nem do YouTube**, e não tem aprovação deles.
+O Lume é um cliente não oficial, sem ligação com o Google ou o YouTube. Mudanças no site podem afetar esta parte, e o uso com a sua conta é por sua conta e risco.
 
-- Esta parte toca pelo player do YouTube fora da tela e usa endereços internos que o Google não documenta. **As regras do YouTube para aplicativos não permitem isso.** Pode parar de funcionar a qualquer momento e traz risco para a conta usada.
-- Se você tem um canal ou uma conta importante, use sem conta ou com outra.
+- Dá para usar com ou sem conta.
 - O login acontece na página do próprio Google. O Lume não vê nem guarda a sua senha. A sessão fica só no seu PC e dá para apagar em **Ajustes > Conta**.
 - Os anúncios não são bloqueados nem pulados.
-- Quem não quiser essa parte pode deixar desligada. O resto funciona sem ela.
+- Esta parte é opcional. O resto funciona sem ela.
 
 ## Código de terceiros
 

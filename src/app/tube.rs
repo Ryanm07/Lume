@@ -660,7 +660,7 @@ impl App {
         for (i, s) in [
             (ic::SEARCH, tr("Busca, playlists e curtidas aparecem na tela do Lume. A página do Google abre uma vez, só para você entrar.")),
             ("\u{e72e}", tr("O Lume não vê sua senha. O login fica guardado só neste PC e dá para apagar em Ajustes.")),
-            (ic::HELP, tr("Este não é um caminho oficial do Google. Pode parar quando o site mudar, e existe algum risco para a conta. Se você tem um canal, prefira entrar com outra.")),
+            (ic::HELP, tr("O Lume é um cliente não oficial. Mudanças no YouTube Music podem afetar esta parte, e o uso da conta é por sua conta e risco.")),
         ] {
             d::icon(ui, pos2(left + 10., ty + 10.), i, 15., hue().ember);
             ty += d::para(ui, left + 34., ty, tw - 34., s, 14., hue().sub) + 14.

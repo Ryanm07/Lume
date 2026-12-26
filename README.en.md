@@ -17,7 +17,7 @@ A music player for Windows, written in Rust. It plays the music on your PC, foll
 - **7 languages:** English, Brazilian and European Portuguese, Spanish, French, Chinese and Japanese. Translations live in `src/lang.tsv`, one line per text. They have not been reviewed by native speakers yet, so corrections are welcome.
 - **Discord:** shows the current song on your profile, if you turn it on.
 - **Other players:** shows and controls what plays in Spotify and other apps, through Windows.
-- **YouTube Music:** search, playlists and likes inside Lume. Read the warning below.
+- **YouTube Music:** search, playlists and likes inside Lume. This feature is optional and works with or without an account.
 - **Mini player, sleep timer and custom shortcuts.**
 
 The songs, artists and covers in the screenshots are made up.
@@ -55,13 +55,12 @@ Local playlists and volume analysis work offline. Start with Windows uses the `L
 
 ## About YouTube Music
 
-Lume is **not a Google or YouTube product** and is not approved by them.
+Lume is an unofficial client. It isn't affiliated with Google or YouTube. Changes to the site may affect this feature. If you sign in, you do so at your own risk.
 
-- This part plays through YouTube's player off screen and uses internal addresses that Google does not document. **YouTube's rules for apps do not allow this.** It may stop working at any time and puts the account you use at risk.
-- If you have a channel or an important account, use it signed out or with another account.
-- You sign in on Google's own page. Lume never sees or stores your password.
-- Ads are not blocked or skipped.
-- You can leave this part off. Everything else works without it.
+- You can use YouTube Music with or without an account.
+- You sign in on Google’s own page. Lume never sees or stores your password. Your session stays on your PC, and you can clear it in **Settings > Account**.
+- Lume doesn’t block or skip ads.
+- This feature is optional. Everything else works without it.
 
 ## License
 
