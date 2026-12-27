@@ -15,7 +15,9 @@ pub(super) struct Planet {
     zoom: f32,
     time: f32,
     levels: [f32; 3],
-    baseline: f32,
+    baseline: [f32; 3],
+    previous: [f32; 24],
+    wave: f32,
     #[cfg(feature = "roteiro")]
     pub phase: Option<u8>,
     #[cfg(feature = "roteiro")]
@@ -31,7 +33,9 @@ impl Planet {
             self.levels = [0.; 3];
             self.rotation = Vec2::ZERO;
             self.zoom = 1.;
-            self.baseline = 0.;
+            self.baseline = [0.; 3];
+            self.previous = [0.; 24];
+            self.wave = 1.;
         }
         let (ready, data) = now.listening.read();
         self.pending = !ready;
@@ -57,12 +61,26 @@ impl Planet {
             let mut bands = [0.; 24];
             loud.bands(&mut bands);
             let avg = |a: usize, b: usize| bands[a..b].iter().sum::<f32>() / (b - a) as f32;
-            let energy = avg(0, 7) + avg(7, 17) * 0.6;
-            self.baseline += (energy - self.baseline) * (1. - (-dt * 3.).exp());
-            target = [((avg(0, 7) - 0.21) * 1.7).clamp(0., 1.), (avg(15, 24) * 2.).min(1.), ((energy - self.baseline) * 5.).clamp(0., 1.)];
+            // Compara cada registro ao seu próprio nível recente. Um ataque pode
+            // atravessar a superfície mesmo quando a faixa tem pouca dinâmica.
+            let bass = avg(0, 6);
+            let air = avg(15, 24);
+            let energy = bass * 0.55 + avg(6, 15) * 0.32 + air * 0.13;
+            let flux = bands.iter().zip(self.previous).map(|(now, prev)| (now - prev).max(0.)).sum::<f32>() / 24.;
+            self.previous = bands;
+            for (base, sample) in self.baseline.iter_mut().zip([bass, air, energy]) {
+                *base += (sample - *base) * (1. - (-dt * 2.25).exp());
+            }
+            let relative = |x: f32, base: f32| ((x - base) * 4.6 + 0.41).clamp(0., 1.) * (x * 6.).min(1.);
+            let impact = ((energy - self.baseline[2]) * 6. + flux * 7.).clamp(0., 1.);
+            target = [relative(bass, self.baseline[0]), relative(air, self.baseline[1]), impact];
+            self.wave = (self.wave + dt * 1.45).min(1.);
+            if self.wave > 0.68 && impact > 0.57 && self.levels[2] < 0.51 {
+                self.wave = 0.
+            }
         }
         for (x, y) in self.levels.iter_mut().zip(target) {
-            let speed = if y > *x { 12. } else { 4.5 };
+            let speed = if y > *x { 16. } else { 5.8 };
             *x += (y - *x) * (1. - (-dt * speed).exp())
         }
         if playing || self.levels.iter().any(|&x| x > 0.001) {
@@ -82,7 +100,8 @@ impl Planet {
             self.time = 0.;
             self.levels = [0.; 3];
         }
-        let frame = s.frame(self.rotation.x + self.time * 0.048, self.rotation.y - 0.17, self.zoom, self.time, self.levels, age, ice, self.low);
+        let mut frame = s.frame(self.rotation.x + self.time * 0.048, self.rotation.y - 0.17, self.zoom, self.time, self.levels, age, ice, self.low);
+        frame.0[21][0] = self.wave;
         ui.painter().add(egui::PaintCallback { rect: q, callback: Arc::new(frame) });
     }
 }

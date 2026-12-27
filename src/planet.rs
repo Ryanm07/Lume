@@ -170,7 +170,7 @@ mod tests {
 
 /// Vetores de quatro componentes na ordem do cbuffer World. A câmera é independente do relevo.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Frame(pub [[f32; 4]; 21]);
+pub struct Frame(pub [[f32; 4]; 22]);
 
 fn ramp(a: f32, b: f32, x: f32) -> f32 {
     let u = ((x - a) / (b - a)).clamp(0., 1.);
@@ -205,7 +205,7 @@ impl Sound {
         let dark = ramp(0.46, 0.94, bass * 0.56 + (1. - tone) * 0.26 + (1. - bright) * 0.18);
         let fire = ramp(0.45, 0.9, power * 0.36 + bass * 0.21 + movement * 0.25 + pulse * 0.18) * (1. - dark * (1. - attacks) * 0.98);
         let storm = (dark * 0.88 + space * 0.35 + movement * 0.3 - fire * 0.55).clamp(0., 1.);
-        let wet = (0.82 + space * 0.43 + bright * 0.37 + movement * 0.22 - 0.66 * pulse - 0.42 * power - 0.29 * bass + 0.48 * (1. - attacks) + 0.37 * attacks * movement + 0.23 * (r() - 0.5)).clamp(0., 1.);
+        let wet = (0.82 + space * 0.43 + bright * 0.37 + movement * 0.22 - 0.66 * pulse - 0.42 * power - 0.29 * bass + 0.48 * (1. - attacks) + 0.37 * attacks * movement + 0.34 * (r() - 0.5)).clamp(0., 1.);
         let relief = (0.13 + 0.49 * pulse + 0.37 * dark + 0.27 * swing + 0.4 * (1. - wet) - 0.47 * movement + 0.25 * (r() - 0.5)).clamp(0., 1.);
         let sea = 0.37 + 0.235 * wet + 0.085 * fire;
         let snow = (0.06 + 0.35 * space + 0.36 * (1. - power) + 0.24 * relief - 0.45 * fire - 0.25 * movement).clamp(0., 1.);
@@ -218,7 +218,7 @@ impl Sound {
         let outer = inner + 0.11 + 0.33 * r() + 0.16 * fire;
         let span = outer * tilt.sin().hypot(flatten * tilt.cos());
         let scale = (0.76 - 0.075 * relief).min(0.93 / (1. + ramp(0., 0.18, ring) * (span - 1.).max(0.)));
-        let mut v = [[0.; 4]; 21];
+        let mut v = [[0.; 4]; 22];
         v[0] = [0., scale * zoom, yaw, pitch];
         v[1] = [time, aurora, (self.id % 64001) as f32 / 1000., (!low) as u8 as f32];
         v[2] = [levels[0], levels[1], levels[2], age];
@@ -228,7 +228,7 @@ impl Sound {
         v[6] = [snow, clouds, 0.55 + 0.48 * space + 0.41 * r(), 0.7 + 1.85 * r() + 0.85 * movement];
         v[7] = [tilt, flatten, inner, outer];
         v[8] = [ring, 1. + (r() * 3.9).floor(), (r() - 0.5) * 1.3, (r() - 0.5) * 1.36];
-        let hue = 0.53 + 0.22 * dark + 0.23 * tone - 0.36 * movement - 0.18 * pulse + 0.16 * space + 0.27 * (r() - 0.5);
+        let hue = 0.53 + 0.22 * dark + 0.23 * tone - 0.36 * movement - 0.18 * pulse + 0.16 * space + 0.39 * (r() - 0.5);
         let warm = (fire + attacks * movement * 0.87).min(1.);
         let mut sky = color(hue, 0.49 + 0.39 * r());
         let amber = color(0.024 + 0.105 * (1. - fire), 0.7 + 0.25 * fire);
@@ -236,7 +236,7 @@ impl Sound {
             sky[i] += warm * (amber[i] - sky[i]);
         }
         v[9] = sky;
-        v[10] = color(0.49 + 0.12 * dark + 0.16 * tone - 0.085 * movement + 0.24 * (r() - 0.5), 0.84);
+        v[10] = color(0.49 + 0.12 * dark + 0.16 * tone - 0.085 * movement + 0.37 * (r() - 0.5), 0.84);
         v[11] = color(0.075 + 0.23 * wet - 0.16 * bright + 0.15 * swing + 0.21 * (r() - 0.5), 0.46 + 0.44 * r());
         let count = (0.1 + 2.5 * dark + 1.6 * fire + 2.2 * relief + 2.3 * r()).floor().min(5.) as usize;
         let phase = 6.28 * r();
@@ -250,6 +250,8 @@ impl Sound {
         for i in 0..moons {
             v[17 + i] = [phase + i as f32 * 2.4 + r(), 0.04 + 0.095 * r(), 1.31 + 0.39 * r(), (r() - 0.5) * 2.8];
         }
+        // Regimes de vento, orientação dos continentes e cor mineral.
+        v[21] = [1., (r() * 0.75 + 0.45 * storm - 0.2 * pulse).clamp(0., 1.), (r() - 0.5) * 2.8, r()];
         Frame(v)
     }
 }

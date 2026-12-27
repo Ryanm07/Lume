@@ -12,6 +12,7 @@ cbuffer World : register(b0) {
  float4 airColor, waterColor, vegetation;
  float4 craters[5];
  float4 moons[4];
+ float4 beat; // frente de onda, vórtice, eixo dos ventos, minerais
 };
 #define heat geo.z
 #define storm geo.w
@@ -54,7 +55,7 @@ float4 belt(float2 q,bool front){
  float rock=n(float3(r*92,arc*120,2));
  float alpha=(.13+.68*g+.27*step(.76,rock))*smoothstep(0,.035,min(r-a,b-r));
  float bands=frac((r-a)/(b-a)*shape.y);
- alpha*=shape.x*smoothstep(0,.075,min(bands,1-bands));
+ alpha*=sqrt(shape.x)*smoothstep(0,.075,min(bands,1-bands));
  float3 col=lerp(halo()*.76,float3(1,.88,.67),g*g+rock*.3)*(.19+lighting*(.68+live.z*.24));
  return float4(col*alpha,alpha);
 }
@@ -77,16 +78,19 @@ float4 space(Quad i):SV_Target{
  }
  col+=tint*weather.z*(.14+.86*k)*(exp(-d*9)*.32+exp(-d*36)*.56)*(.82+.42*live.x+.48*live.z);
  float2 polar=rot(q,shape.z*.52);
- float mid=1.05+.046*sin(polar.x*11+clock*.38)+.026*sin(polar.x*27+clock*.5)+.061*live.y;
+ float mid=1.05+.046*sin(polar.x*11+clock*.38)+.026*sin(polar.x*27+clock*.5)+.112*live.y;
  float glow=exp(-abs(r-mid)*(23-10*live.y))*smoothstep(.6,1.,abs(polar.y));
  float curtain=n(float3(polar.x*110,polar.y*3,clock*.48));
- col+=lerp(float3(.12,1,.68),tint,.45)*glow*world.y*(.12+1.1*live.y+.57*curtain+live.z*.52);
+ col+=lerp(float3(.12,1,.68),tint,.45)*glow*world.y*(.08+1.64*live.y+.78*curtain+live.z*.85);
  [unroll]for(int m=0;m<4;m++){
  float4 moon=moons[m];
  float life=smoothstep(.07+.19*m,.29+.19*m,age);
  if(moon.y*life<.001)continue;
  float a=clock*(.035+m*.01)+moon.x;
- float2 delta=(q-rot(float2(cos(a),sin(a)*.79)*moon.z,moon.w))/(life*moon.y);
+ float2 center=rot(float2(cos(a),sin(a)*.79)*moon.z,moon.w);
+ // Limita a órbita vertical no enquadramento inicial, ainda permitindo zoom manual.
+ center.y*=min(1.,1.19/(moon.z*length(float2(sin(moon.w),.79*cos(moon.w)))));
+ float2 delta=(q-center)/(life*moon.y);
  if(dot(delta,delta)<1){
  float3 normal=float3(delta,sqrt(saturate(1-dot(delta,delta))));
  col=(.45+.4*fb(normal*4))*lerp(tint,1,.58)*(.08+.92*saturate(dot(normal,sun())))+tint*.3*pow(1-normal.z,3);
@@ -103,8 +107,15 @@ float caldera(float3 p){
  }
  return d;
 }
+// A frente de onda segue os meridianos locais e se dissipa antes de recomeçar.
+float swell(float3 p){
+ float distanceToFront=dot(p,normalize(float3(shape.z,.9,shape.w)))+1-beat.x*2;
+ return exp(-distanceToFront*distanceToFront*61)*sin(3.14159265*beat.x)*saturate(live.x+live.z+.32*live.y);
+}
 float terrain(float3 p){
  float3 u=p*(1.6+weather.w);
+ u.xy=rot(u.xy,beat.z*.29);
+ u.y*=.78+.64*beat.w;
  u+=.68*float3(n(u.zxy),n(u.yzx+7),n(u+11));
  float f=fb(u)+.03*(music.y-.28);
  float ridge=1-abs(f*2-1);
@@ -115,7 +126,8 @@ float terrain(float3 p){
  float rock=.075*exp(-abs(r-.75)*13)-.092*(1-smoothstep(.3,.75,r));
  float cone=(.18+.067*live.x)*saturate(1-r)-.12*(1-smoothstep(.12,.27,r));
  h+=lerp(rock,cone,heat);
- return h;
+ float mountain=smoothstep(.008,.14,h);
+ return h+mountain*(.052*live.x+.044*live.z)*(.32+.68*ridge)+.029*swell(p);
 }
 struct Vertex{float4 pos:SV_Position;float3 p:TEXCOORD0;float3 v:TEXCOORD1;float h:TEXCOORD2;float3 normal:TEXCOORD3;};
 Vertex globe(uint id:SV_VertexID){
@@ -124,7 +136,7 @@ Vertex globe(uint id:SV_VertexID){
  float lat=(float(id/(2*rows+1))/rows-.5)*3.14159265;
  float3 p=float3(cos(lon)*cos(lat),sin(lat),sin(lon)*cos(lat));
  float h=terrain(p);
- h+=.012*live.x*(n(p*5)-.25);
+ h+=.019*live.x*(n(p*5)-.25);
  float3 v=orient(p)*(1+max(h,0));
  // Derivadas da altura em duas tangentes suavizam as faces da malha.
  float3 a=normalize(cross(p,abs(p.y)<.97?float3(0,1,0):float3(1,0,0)));
@@ -137,14 +149,17 @@ Vertex globe(uint id:SV_VertexID){
 float clouds(float3 p){
  p.xz=rot(p.xz,clock*(.018+.007*climate.x));
  float2 a=p.xy-shape.zw;
- float spin=storm+.66*world.y;
- p.xy=rot(a,(1.12+1.95*spin)*exp(-dot(a,a)*3)+.19*sin(clock*.4))+shape.zw;
- float3 u=p*float3(2+weather.w,4+weather.w,3);
+ float spin=smoothstep(.23,.84,beat.y);
+ float jets=smoothstep(.7,1.32,abs(beat.z))*(1-.8*spin);
+ p.xy=rot(a,(.12+3.18*spin)*exp(-dot(a,a)*3)+.19*sin(clock*.4)+.14*live.y)+shape.zw;
+ p.xy=rot(p.xy,beat.z);
+ p.y+=jets*.048*sin(7*p.x+clock*.35);
+ float3 u=p*float3(2+weather.w-jets,3+weather.w+jets*9,3);
  u+=float3(fb(u),fb(u+12),fb(u-9))*1.45;
  float w=fb(u+clock*.023)+.14*(fb(p*24+clock*.056)-.5);
- w+=storm*(.13*sin(35*length(a)+atan2(a.y,a.x)*3+clock*.28+5*fb(u))-.09);
- float cutoff=.655-.258*weather.y;
- return smoothstep(cutoff,cutoff+.19,w+live.y*.045);
+ w+=storm*spin*(.13*sin(35*length(a)+atan2(a.y,a.x)*3+clock*.28+5*fb(u))-.09);
+ float cutoff=.66-.258*weather.y+.082*(beat.w-.5);
+ return smoothstep(cutoff,cutoff+.19,w+live.y*.104+live.z*.046);
 }
 float4 surface(Vertex i):SV_Target{
  float3 p=normalize(i.p),v=normalize(i.v);
@@ -160,6 +175,7 @@ float4 surface(Vertex i):SV_Target{
  float land=smoothstep(-.002,.003,h);
  float slope=saturate(1-dot(v,normal));
  float3 stone=lerp(float3(.19,.12,.085),float3(.86,.68,.46),detail);
+ stone*=lerp(float3(.78,.81,1.34),float3(1.23,.97,.73),beat.w);
  float3 green=vegetation.rgb*lerp(float3(.07,.19,.15),float3(.94,.89,.69),detail);
  float3 coast=waterColor.rgb*lerp(.34,1.07,saturate(1+h*32));
  float3 ocean=lerp(waterColor.rgb*.11,coast,exp(min(0,h)*21));
@@ -188,13 +204,19 @@ float4 surface(Vertex i):SV_Target{
  float radius=length(v+L*t);
  if(t>0)col*=1-.36*shape.x*smoothstep(orbit.z,orbit.z+.04,radius)*(1-smoothstep(orbit.w-.04,orbit.w,radius));}
  float spec=pow(saturate(dot(reflect(-L,rough),float3(0,0,1))),48);
- col+=float3(1,.92,.72)*spec*(1-land)*(.62+.35*live.y);
+ float surge=swell(p);
+ float foam=exp(-abs(h+.018+.04*live.x)*105)*(.42+.5*live.x);
+ float shimmer=smoothstep(.46,.69,detail+.11*live.y);
+ col+=(1-land)*(1-snow)*(.4+.6*day)*(1-heat)*(
+   float3(1,.92,.72)*spec*(.58+.66*live.y)+
+   lerp(waterColor.rgb,1,.44)*(foam+.68*surge+.46*live.y*shimmer+.21*live.z));
+ col+=land*(1-snow)*surge*(.19+.19*live.x)*lerp(tint,stone,.37);
  float lava=0;
  if(heat>.01){
  float vein=abs(fb(p*7+detail*.25)-.49);
- lava=(exp(-vein*104)+.18*exp(-vein*18))*smoothstep(-.04,.028,h+.018);
+ lava=(exp(-vein*(136-82*live.x))+.26*exp(-vein*18))*smoothstep(-.04,.028,h+.018);
  lava+=smoothstep(.105,.18,h)*.27+1.65*(1-smoothstep(.12,.29,caldera(p)));
- col+=float3(1,.21,.018)*lava*heat*(1.1+.74*live.x+.32*live.z)*(1-snow);
+ col+=float3(1,.14+.23*live.x,.018+.06*live.z)*lava*heat*(.71+1.65*live.x+.89*live.z+surge)*(1-snow);
  }
  float towns=smoothstep(.42,.74,n(p*16)) * smoothstep(.57,.86,micro)*smoothstep(.0,.012,h)*(1-smoothstep(.03,.15,h));
  col+=float3(1,.62,.19)*towns*age*4*(1-day)*(1-snow);
@@ -204,7 +226,8 @@ float4 surface(Vertex i):SV_Target{
  col*=1-shadow*.38;
  float3 mist=lerp(tint*.16,float3(1,.985,.94),day*(.53+.47*diffuse));
  float folds=fb(p*34+clock*.12);
- mist*=.72+.47*folds+.36*(cloud-shadow);
+ mist*=.69+.47*folds+.36*(cloud-shadow)+.3*live.y;
+ mist+=tint*.46*live.z*folds;
  {
  mist=lerp(mist,mist*float3(.45,.45,.82)+float3(.33,.52,1)*(.25+.46*live.z+.23*live.x)*cloud*folds,storm);
  col+=storm*float3(.19,.24,.84)*exp(-abs(h-.015)*88)*(.3+.4*live.x);
@@ -212,7 +235,7 @@ float4 surface(Vertex i):SV_Target{
  col=lerp(col,mist,cloud*(.54+.36*cloud));
 
  // Acentos locais: luz nas encostas e nas bordas das nuvens, sem pulsar a tela toda.
- float glint=live.z*(.14*land+.28*cloud*(1-cloud));
+ float glint=live.z*(.31*land*detail+.45*cloud*(1-cloud));
  col+=lerp(tint,float3(1,.88,.68),.24)*glint*(.34+.66*day);
  col+=tint*live.y*.13*(1-land)*pow(detail,2);
  col=min(col,.72)+.28*(1-exp(-max(col-.72,0)*3.57));
