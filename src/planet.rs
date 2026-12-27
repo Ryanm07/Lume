@@ -16,6 +16,9 @@ pub struct Sound {
     pub rhythm: f32,
     pub change: f32,
     pub tone: f32,
+    pub dynamics: f32,
+    pub width: f32,
+    pub pulse: f32,
 }
 pub fn analyze(path: &Path, stop: &AtomicBool) -> Option<Sound> {
     let src = engine::decode(path).ok()?;
@@ -31,6 +34,10 @@ fn measure(src: impl Source, stop: &AtomicBool) -> Option<Sound> {
     let mut id = 0xcbf29ce484222325u64 ^ ((rate as u64) << 16) ^ channels as u64;
     let (mut low, mut high, mut energy, mut crossings) = (0., 0., 0., 0u64);
     let (mut sum, mut last, mut total, mut steps, mut attacks, mut block) = (0., 0., 0., 0u64, 0u64, 0.);
+    // Variação de intensidade e regularidade dos ataques, em janelas de 20 ms.
+    let mut history = [0f64; 64];
+    let mut lag = [0f64; 64];
+    let (mut side, mut first, mut squares, mut flux2) = (0., 0., 0., 0.);
     let mut n = 0u64;
     for sample in src {
         if n % 8192 == 0 && stop.load(Relaxed) {
@@ -47,6 +54,13 @@ fn measure(src: impl Source, stop: &AtomicBool) -> Option<Sound> {
             crossings += 1
         }
         *old = x;
+        if channels >= 2 {
+            match n % channels as u64 {
+                0 => first = x,
+                1 => side += (first - x) * (first - x),
+                _ => {}
+            }
+        }
         energy += x * x;
         block += x * x;
         n += 1;
@@ -55,6 +69,14 @@ fn measure(src: impl Source, stop: &AtomicBool) -> Option<Sound> {
             if rms > last * 1.38 + 0.009 {
                 attacks += 1
             }
+            let onset = (rms - last).max(0.);
+            let at = steps as usize;
+            for j in 14..51 {
+                lag[j] += onset * history[(at + 64 - j) % 64];
+            }
+            history[at % 64] = onset;
+            flux2 += onset * onset;
+            squares += rms * rms;
             sum += rms;
             total += (rms - last).abs();
             last = rms;
@@ -68,6 +90,9 @@ fn measure(src: impl Source, stop: &AtomicBool) -> Option<Sound> {
     let e = energy.max(1e-12);
     Some(Sound {
         id,
+        dynamics: (squares * steps as f64 / sum.max(1e-12).powi(2) - 1.).max(0.).sqrt() as f32,
+        width: (side / (2. * e)).sqrt() as f32,
+        pulse: (lag.into_iter().fold(0., f64::max) / flux2.max(1e-12)) as f32,
         bass: (low / e).sqrt() as f32,
         air: (high / e).sqrt() as f32,
         power: (energy / n as f64).sqrt() as f32,
@@ -142,21 +167,102 @@ mod tests {
     }
 }
 
-/// Cinco vetores de quatro componentes, alinhados como o cbuffer do HLSL.
-#[derive(Clone, Copy)]
-pub struct Frame(pub [[f32; 4]; 5]);
-impl Sound {
-    pub fn biome(self) -> u8 {
-        if self.bass > 0.72 && self.rhythm + self.air * 9. > 3.5 {
-            1
-        } else if self.tone < 0.24 && self.bass > 0.65 {
-            3
-        } else if self.rhythm < 1.3 && self.change < 0.1 {
-            0
-        } else if self.air > 0.15 && self.rhythm > 3.3 {
-            4
-        } else {
-            2
-        }
+/// Vetores de quatro componentes na ordem do cbuffer World. A câmera é independente do relevo.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Frame(pub [[f32; 4]; 21]);
+
+fn ramp(a: f32, b: f32, x: f32) -> f32 {
+    let u = ((x - a) / (b - a)).clamp(0., 1.);
+    u * u * (3. - 2. * u)
+}
+fn color(h: f32, s: f32) -> [f32; 4] {
+    let channel = |k: f32| 1. - s + s * (((h * 6. + k).rem_euclid(6.) - 3.).abs() - 1.).clamp(0., 1.);
+    [channel(0.), channel(4.), channel(2.), 1.]
+}
+struct Random(u64);
+impl Random {
+    fn next(&mut self) -> f32 {
+        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (self.0 >> 40) as f32 / 16777216.
     }
+}
+impl Sound {
+    /// Escalas contínuas das medidas por faixa, sem consultar catálogo, caminho ou estilo.
+    #[allow(clippy::too_many_arguments)]
+    pub fn frame(self, yaw: f32, pitch: f32, zoom: f32, time: f32, levels: [f32; 3], age: f32, ice: f32, low: bool) -> Frame {
+        let mut rng = Random(self.id);
+        let mut r = || rng.next();
+        let bass = ramp(0.47, 0.88, self.bass);
+        let bright = ramp(0.066, 0.32, self.air);
+        let power = ramp(0.14, 0.45, self.power);
+        let attacks = ramp(0.35, 5.2, self.rhythm);
+        let movement = ramp(0.07, 0.23, self.change);
+        let tone = ramp(0.28, 1.85, self.tone);
+        let space = ramp(0.12, 0.55, self.width);
+        let swing = ramp(0.18, 0.6, self.dynamics);
+        let pulse = ramp(0.32, 0.85, self.pulse);
+        let dark = ramp(0.46, 0.94, bass * 0.56 + (1. - tone) * 0.26 + (1. - bright) * 0.18);
+        let fire = ramp(0.45, 0.9, power * 0.36 + bass * 0.21 + movement * 0.25 + pulse * 0.18) * (1. - dark * (1. - attacks) * 0.98);
+        let storm = (dark * 0.88 + space * 0.35 + movement * 0.3 - fire * 0.55).clamp(0., 1.);
+        let wet = (0.82 + space * 0.43 + bright * 0.37 + movement * 0.22 - 0.66 * pulse - 0.42 * power - 0.29 * bass + 0.48 * (1. - attacks) + 0.37 * attacks * movement + 0.23 * (r() - 0.5)).clamp(0., 1.);
+        let relief = (0.13 + 0.49 * pulse + 0.37 * dark + 0.27 * swing + 0.4 * (1. - wet) - 0.47 * movement + 0.25 * (r() - 0.5)).clamp(0., 1.);
+        let sea = 0.37 + 0.235 * wet + 0.085 * fire;
+        let snow = (0.06 + 0.35 * space + 0.36 * (1. - power) + 0.24 * relief - 0.45 * fire - 0.25 * movement).clamp(0., 1.);
+        let clouds = (0.17 + 0.38 * bright + 0.35 * storm + 0.23 * space - 0.45 * fire + 0.29 * r()).clamp(0., 1.);
+        let aurora = (0.1 + 0.57 * (1. - attacks) + 0.38 * bright + 0.26 * space - 0.54 * fire).clamp(0., 1.);
+        let ring = ramp(0.47, 0.72, 0.32 * pulse + 0.24 * movement + 0.13 * tone + 0.45 * r());
+        let tilt = (r() - 0.5) * 1.72;
+        let flatten = 0.13 + 0.45 * r();
+        let inner = 1.16 + 0.25 * r();
+        let outer = inner + 0.11 + 0.33 * r() + 0.16 * fire;
+        let span = outer * tilt.sin().hypot(flatten * tilt.cos());
+        let scale = (0.76 - 0.075 * relief).min(0.93 / (1. + ramp(0., 0.18, ring) * (span - 1.).max(0.)));
+        let mut v = [[0.; 4]; 21];
+        v[0] = [0., scale * zoom, yaw, pitch];
+        v[1] = [time, aurora, (self.id % 64001) as f32 / 1000., (!low) as u8 as f32];
+        v[2] = [levels[0], levels[1], levels[2], age];
+        v[3] = [ice, power, attacks, tone];
+        v[4] = [bass, bright, movement, ((self.id >> 32) % 64001) as f32 / 1000.];
+        v[5] = [sea, relief, fire, storm];
+        v[6] = [snow, clouds, 0.55 + 0.48 * space + 0.41 * r(), 0.7 + 1.85 * r() + 0.85 * movement];
+        v[7] = [tilt, flatten, inner, outer];
+        v[8] = [ring, 1. + (r() * 3.9).floor(), (r() - 0.5) * 1.3, (r() - 0.5) * 1.36];
+        let hue = 0.53 + 0.22 * dark + 0.23 * tone - 0.36 * movement - 0.18 * pulse + 0.16 * space + 0.27 * (r() - 0.5);
+        let warm = (fire + attacks * movement * 0.87).min(1.);
+        let mut sky = color(hue, 0.49 + 0.39 * r());
+        let amber = color(0.024 + 0.105 * (1. - fire), 0.7 + 0.25 * fire);
+        for i in 0..3 {
+            sky[i] += warm * (amber[i] - sky[i]);
+        }
+        v[9] = sky;
+        v[10] = color(0.49 + 0.12 * dark + 0.16 * tone - 0.085 * movement + 0.24 * (r() - 0.5), 0.84);
+        v[11] = color(0.075 + 0.23 * wet - 0.16 * bright + 0.15 * swing + 0.21 * (r() - 0.5), 0.46 + 0.44 * r());
+        let count = (0.1 + 2.5 * dark + 1.6 * fire + 2.2 * relief + 2.3 * r()).floor().min(5.) as usize;
+        let phase = 6.28 * r();
+        for i in 0..count {
+            let lon = phase + 2.4 * i as f32 + r() * 0.8;
+            let y = (r() - 0.5) * 1.82;
+            let x = (1. - y * y).sqrt();
+            v[12 + i] = [x * lon.sin(), y, x * lon.cos(), 0.12 + r() * 0.32];
+        }
+        let moons = ((r() * 3.4 + 1.25 * space + 0.45 * swing).floor() as usize).min(4);
+        for i in 0..moons {
+            v[17 + i] = [phase + i as f32 * 2.4 + r(), 0.04 + 0.095 * r(), 1.31 + 0.39 * r(), (r() - 0.5) * 2.8];
+        }
+        Frame(v)
+    }
+}
+#[test]
+fn continuous_world() {
+    let s = Sound { id: 87, bass: 0.72, air: 0.18, power: 0.35, rhythm: 2.7, change: 0.15, tone: 0.9, dynamics: 0.4, width: 0.24, pulse: 0.52 };
+    let make = |s: Sound| s.frame(0., 0., 1., 0., [0.; 3], 1., 0., false).0;
+    let a = make(s);
+    assert_eq!(a, make(s));
+    let b = make(Sound { id: 89, ..s });
+    assert_ne!(a[7], b[7]);
+    assert_ne!(a[12], b[12]);
+    assert_ne!(a[10], b[10]);
+    let c = make(Sound { bass: 0.721, ..s });
+    assert_ne!(a[5], c[5]);
+    assert!(a[5].iter().zip(c[5]).all(|(m, n)| (m - n).abs() < 0.01));
 }

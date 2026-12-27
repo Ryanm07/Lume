@@ -37,6 +37,8 @@ pub(super) struct Planet {
     pub phase: Option<u8>,
     #[cfg(feature = "roteiro")]
     pub clean: bool,
+    #[cfg(feature="roteiro")]
+    pub still: bool,
 }
 impl Planet {
     fn simulation(&self) -> bool {
@@ -177,18 +179,9 @@ impl Planet {
             Some(3) => (1., 0.46),
             _ => (age, ice),
         };
-        let scale = match s.biome() {
-            1 => 0.65,
-            2 | 3 => 0.71,
-            _ => 0.74,
-        };
-        let frame = planet::Frame([
-            [0., scale * self.zoom, self.rotation.x + self.time * 0.048, self.rotation.y - 0.17],
-            [self.time, s.biome() as f32, (s.id % 64001) as f32 / 1000., (!self.low) as u8 as f32],
-            [self.levels[0], self.levels[1], self.levels[2], age],
-            [ice, s.power, s.rhythm, s.tone],
-            [s.bass, s.air, s.change, ((s.id >> 32) % 64001) as f32 / 1000.],
-        ]);
+        #[cfg(feature="roteiro")]
+        if self.still {self.time=0.;self.levels=[0.;3];}
+        let frame = s.frame(self.rotation.x + self.time * 0.048, self.rotation.y - 0.17, self.zoom, self.time, self.levels, age, ice, self.low);
         ui.painter().add(egui::PaintCallback { rect: q, callback: Arc::new(frame) });
     }
 }
@@ -231,3 +224,4 @@ impl Planet {
         self.path.is_some()
     }
 }
+#[cfg(feature="roteiro")] impl Planet {pub fn ready(&self)->bool{self.data.is_some()}}

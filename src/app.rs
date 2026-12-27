@@ -406,6 +406,8 @@ impl App {
         self.engine.film(from)
     }
     #[cfg(feature = "roteiro")]
+    pub fn still_world(&mut self)->bool {self.planet.still=true;self.planet.ready()}
+    #[cfg(feature="roteiro")]
     pub fn test_world(&mut self, phase: u8, clean: bool, low: bool) {
         self.planet.on = true;
         self.planet.phase = Some(phase);

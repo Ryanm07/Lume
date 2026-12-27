@@ -1,12 +1,20 @@
 // Espaço local do planeta: +Z aponta para o observador. A malha e o céu usam a mesma câmera.
 cbuffer World : register(b0) {
  float4 cam; // proporção, escala, longitude, latitude
- float4 world; // tempo, bioma, semente, qualidade
+ float4 world; // tempo, aurora, semente, qualidade
  float4 live; // grave, agudo, impacto, idade
  float4 music; // gelo, energia, ritmo, timbre
  float4 climate; // grave médio, ar, variação, segunda semente
+ float4 geo; // mar, relevo, calor, tempestades
+ float4 weather; // gelo natural, cobertura, atmosfera, escala
+ float4 orbit; // ângulo, achatamento, raios
+ float4 shape; // opacidade e divisões dos anéis, olho da tempestade
+ float4 airColor, waterColor, vegetation;
+ float4 craters[5];
+ float4 moons[4];
 };
-#define kind world.y
+#define heat geo.z
+#define storm geo.w
 #define clock world.x
 #define age live.w
 #define frost music.x
@@ -23,10 +31,8 @@ float2 rot(float2 v,float a){float s,c;sincos(a,s,c);return float2(c*v.x-s*v.y,s
 float3 orient(float3 v){v.xz=rot(v.xz,cam.z);v.yz=rot(v.yz,cam.w);return v;}
 float3 sun(){return normalize(float3(-.81,.66,.38));}
 float hash(float2 p){float3 v=frac(p.xyx*float3(.1031,.1030,.0973));v+=dot(v,v.yzx+33.33);return frac((v.x+v.y)*v.z);}
-float3 sky(){
- return kind==0?float3(.18,.76,1):kind==1?float3(1,.28,.06):kind==2?float3(.56,.88,.81):kind==3?float3(.49,.36,1):float3(1,.69,.41);
-}
-float3 halo(){return lerp(sky()*lerp(float3(.85,.92,1.07),float3(1.09,1,.85),saturate(music.w*.65+climate.y)), float3(.33,.76,1),frost);}
+float3 halo(){return lerp(airColor.rgb,float3(.33,.76,1),frost);}
+float tilt(){return clamp(orbit.y-.55*(cam.w+.17),.05,.92);}
 float2 project(float2 p){return p*cam.y/float2(cam.x,1);}
 struct Quad{float4 pos:SV_Position;float2 uv:TEXCOORD;};
 Quad quad(uint id:SV_VertexID){
@@ -34,21 +40,22 @@ Quad quad(uint id:SV_VertexID){
  o.pos=float4(v,0,1);o.uv=v*float2(cam.x,1)/cam.y;return o;
 }
 float4 belt(float2 q,bool front){
- if(kind!=1 && kind!=4)return 0;
- float2 p=rot(q,kind==1?-.34:.52);
+ if(shape.x<.001)return 0;
+ float2 p=rot(q,orbit.x);
  if((p.y<0)!=front)return 0;
- p.y/=clamp((kind==1?.28:.34)-.55*(cam.w+.17),.05,.92);
+ p.y/=tilt();
  float r=length(p);
- float a=kind==1?1.23:1.31, b=kind==1?1.83:1.43;
+ float a=orbit.z,b=orbit.w;
  if(r<a||r>b)return 0;
- float3 pt=float3(p.x,p.y*.28,-p.y);
+ float3 pt=float3(q,-p.y*sqrt(1-tilt()*tilt()));
  float lighting=smoothstep(.87,1.07,length(pt-sun()*min(dot(pt,sun()),0)));
  float g=n(float3(r*118,2,4))*.6+n(float3(r*350,5,8))*.4;
  float arc=atan2(p.y,p.x)+clock*.09;
  float rock=n(float3(r*92,arc*120,2));
  float alpha=(.13+.68*g+.27*step(.76,rock))*smoothstep(0,.035,min(r-a,b-r));
- if(kind==1)alpha*=.1+.9*smoothstep(.006,.022,abs(r-1.62))*smoothstep(.002,.008,abs(r-1.38));
- float3 col=lerp(halo()*.5,float3(1,.88,.67),g*g+rock*.3)*(.19+lighting*(.68+live.z*.16));
+ float bands=frac((r-a)/(b-a)*shape.y);
+ alpha*=shape.x*smoothstep(0,.075,min(bands,1-bands));
+ float3 col=lerp(halo()*.76,float3(1,.88,.67),g*g+rock*.3)*(.19+lighting*(.68+live.z*.24));
  return float4(col*alpha,alpha);
 }
 float4 debris(Quad i):SV_Target{return belt(i.uv,true);}
@@ -68,15 +75,18 @@ float4 space(Quad i):SV_Target{
  float2 delta=frac(cell)-.15-.7*float2(hash(id+8),hash(id+39));
  col+=smoothstep(.925,1,rand)*exp(-dot(delta,delta)*(350-j*135))*(.52-.16*j)*lerp(tint,1,.6);
  }
- col+=tint*(.14+.86*k)*(exp(-d*9)*.32+exp(-d*36)*.56)*(.88+.41*live.x+.33*live.z);
- if(kind==0){
- float mid=1.036+.036*sin(q.x*11+clock*.28)+.013*sin(q.x*27+clock*.3);
- col+=float3(.12,1,.68)*exp(-abs(r-mid)*22)*smoothstep(.55,1.,q.y)*(.12+.32*live.y+.4*n(float3(q.x*110,q.y*3,clock*.3)));
- }
- [unroll]for(int m=0;m<3;m++){
- float life=smoothstep(.1+.28*m,.32+.28*m,age);
- float a=clock*(.035+m*.01)+.6+m*2.75+seed*.16;
- float2 delta=(q-float2(cos(a)*1.48,sin(a)*1.19))/max(.001,life*(.097-.019*m));
+ col+=tint*weather.z*(.14+.86*k)*(exp(-d*9)*.32+exp(-d*36)*.56)*(.82+.42*live.x+.48*live.z);
+ float2 polar=rot(q,shape.z*.52);
+ float mid=1.05+.046*sin(polar.x*11+clock*.38)+.026*sin(polar.x*27+clock*.5)+.061*live.y;
+ float glow=exp(-abs(r-mid)*(23-10*live.y))*smoothstep(.6,1.,abs(polar.y));
+ float curtain=n(float3(polar.x*110,polar.y*3,clock*.48));
+ col+=lerp(float3(.12,1,.68),tint,.45)*glow*world.y*(.12+1.1*live.y+.57*curtain+live.z*.52);
+ [unroll]for(int m=0;m<4;m++){
+ float4 moon=moons[m];
+ float life=smoothstep(.07+.19*m,.29+.19*m,age);
+ if(moon.y*life<.001)continue;
+ float a=clock*(.035+m*.01)+moon.x;
+ float2 delta=(q-rot(float2(cos(a),sin(a)*.79)*moon.z,moon.w))/(life*moon.y);
  if(dot(delta,delta)<1){
  float3 normal=float3(delta,sqrt(saturate(1-dot(delta,delta))));
  col=(.45+.4*fb(normal*4))*lerp(tint,1,.58)*(.08+.92*saturate(dot(normal,sun())))+tint*.3*pow(1-normal.z,3);
@@ -86,26 +96,26 @@ float4 space(Quad i):SV_Target{
 }
 // Caldeiras vulcânicas e impactos com borda elevada.
 float caldera(float3 p){
- float3 c=normalize(float3(.27,.32,.94));
- return min(length(p-c),min(length(p-normalize(float3(-.72,.28,.6)))*1.52,length(p-normalize(float3(.48,-.41,.68)))*1.7));
+ float d=2;
+ [unroll]for(int k=0;k<5;k++){
+ float4 crater=craters[k];
+ d=min(d,length(p-crater.xyz)/max(.001,crater.w));
+ }
+ return d;
 }
 float terrain(float3 p){
- float3 u=p*(2.65+climate.z*4+music.z*.06);
+ float3 u=p*(1.6+weather.w);
  u+=.68*float3(n(u.zxy),n(u.yzx+7),n(u+11));
  float f=fb(u)+.03*(music.y-.28);
  float ridge=1-abs(f*2-1);
- if(kind==1){
  float r=caldera(p);
- return (f-.48)*.17+.042*pow(ridge,6)+.014*live.x*ridge+
- (.17+.026*live.x)*saturate(1-r*3.6)-.12*(1-smoothstep(.034,.081,r));
- }
- if(kind==3){
- float r=caldera(p);
- return pow(saturate((f-.21)*1.5),3)*(.39+.05*live.x)-.03+
- .066*exp(-abs(r-.21)*43)-.09*(1-smoothstep(.06,.21,r));
- }
- float sea=kind==0?.58:kind==2?.415:.515;
- return (f-sea)*(kind==2?.55:.24)+max(0,f-sea)*(.2+.08*live.x)*n(u*4);
+ float h=(f-geo.x)*lerp(.18+geo.y*.39,.19,heat)+max(0,f-geo.x)*(.12+.18*geo.y)*n(u*4);
+ h+=storm*.11*pow(saturate((f-.21)*1.5),3);
+ h+=heat*.045*pow(saturate(ridge),6);
+ float rock=.075*exp(-abs(r-.75)*13)-.092*(1-smoothstep(.3,.75,r));
+ float cone=(.18+.067*live.x)*saturate(1-r)-.12*(1-smoothstep(.12,.27,r));
+ h+=lerp(rock,cone,heat);
+ return h;
 }
 struct Vertex{float4 pos:SV_Position;float3 p:TEXCOORD0;float3 v:TEXCOORD1;float h:TEXCOORD2;float3 normal:TEXCOORD3;};
 Vertex globe(uint id:SV_VertexID){
@@ -126,14 +136,15 @@ Vertex globe(uint id:SV_VertexID){
 }
 float clouds(float3 p){
  p.xz=rot(p.xz,clock*(.018+.007*climate.x));
- float2 a=p.xy-float2(.24,.35);
- if(kind==3||kind==0)p.xy=rot(a,2.7*exp(-dot(a,a)*3)+.2*sin(clock*.4))+float2(.24,.35);
- float3 u=p*float3(3,5,3);
+ float2 a=p.xy-shape.zw;
+ float spin=storm+.66*world.y;
+ p.xy=rot(a,(1.12+1.95*spin)*exp(-dot(a,a)*3)+.19*sin(clock*.4))+shape.zw;
+ float3 u=p*float3(2+weather.w,4+weather.w,3);
  u+=float3(fb(u),fb(u+12),fb(u-9))*1.45;
  float w=fb(u+clock*.023)+.14*(fb(p*24+clock*.056)-.5);
- if(kind==3)w+=.13*sin(35*length(a)+atan2(a.y,a.x)*3+clock*.28+5*fb(u))-.09;
- float cutoff=kind==1?.67:kind==3?.42:kind==4?.49:.53;
- return smoothstep(cutoff,cutoff+.19,w+live.y*.032);
+ w+=storm*(.13*sin(35*length(a)+atan2(a.y,a.x)*3+clock*.28+5*fb(u))-.09);
+ float cutoff=.655-.258*weather.y;
+ return smoothstep(cutoff,cutoff+.19,w+live.y*.045);
 }
 float4 surface(Vertex i):SV_Target{
  float3 p=normalize(i.p),v=normalize(i.v);
@@ -149,35 +160,37 @@ float4 surface(Vertex i):SV_Target{
  float land=smoothstep(-.002,.003,h);
  float slope=saturate(1-dot(v,normal));
  float3 stone=lerp(float3(.19,.12,.085),float3(.86,.68,.46),detail);
- float3 green=lerp(float3(.04,.18,.12),float3(.5,.72,.21),detail);
- float3 coast=lerp(float3(.04,.35,.49),float3(.11,.93,.77),saturate(1+h*32));
- float3 ocean=lerp(float3(.01,.048,.17),coast,exp(min(0,h)*21));
+ float3 green=vegetation.rgb*lerp(float3(.07,.19,.15),float3(.94,.89,.69),detail);
+ float3 coast=waterColor.rgb*lerp(.34,1.07,saturate(1+h*32));
+ float3 ocean=lerp(waterColor.rgb*.11,coast,exp(min(0,h)*21));
  float3 landColor=lerp(stone,green,saturate((.14-h)*7+age*.65-slope*1.5));
- if(kind==4)landColor=lerp(float3(.98,.66,.32),green,smoothstep(.004,.026,h));
- if(kind==3){landColor=stone*float3(.55,.53,.82);ocean=float3(.05,.025,.105);}
- if(kind==1){landColor=stone*.44;ocean=float3(.24,.04,.025);}
+ landColor=lerp(landColor,float3(.98,.66,.32),climate.z*(1-smoothstep(.004,.026,h)));
+ landColor=lerp(landColor,stone*float3(.55,.53,.82),storm*.86);
+ landColor=lerp(landColor,stone*.36,heat);
+ ocean=lerp(ocean,float3(.24,.04,.025),heat);
  float3 base=lerp(ocean,landColor,land);
- float snow=smoothstep(.89,1.06,abs(p.y)+h*1.47+detail*.15+frost*1.34);
- snow=max(snow,smoothstep(.15,.24,h)); if(kind==1||kind==3)snow*=saturate(frost*1.8);
+ float snow=smoothstep(.99,1.18,abs(p.y)+h*1.47+detail*.15+frost*1.42+weather.x*.32);
+ snow=max(snow,smoothstep(.15,.24,h))*max(saturate(frost*1.8),saturate(weather.x*2.4-heat*.78-storm*.55));
  base=lerp(base,lerp(float3(.27,.52,.69),float3(.97,1,1),detail+.22),snow);
  base*=.64+.42*detail+.2*micro;
  float3 rough=normalize(v+float3(ddx(detail),-ddy(detail),0)*.56);
  float3 N=normalize(lerp(rough,normal,land*.85));
  float diffuse=saturate(dot(N,L)*.93+.1);
  float3 col=base*(.054+day*(.13+diffuse*1.04));
- if(kind==1||kind==4){
- float3 plane=normalize(float3(kind==1?-.33:.5,kind==1?.94:.87,-.31));
- float t=-dot(v,plane)/dot(L,plane);
+ float3 plane=normalize(float3(rot(float2(0,sqrt(1-tilt()*tilt())),-orbit.x),tilt()));
+ float lightAngle=dot(L,plane);
+ if(abs(lightAngle)>.001){
+ float t=-dot(v,plane)/lightAngle;
  float radius=length(v+L*t);
- if(t>0)col*=1-.36*smoothstep(1.23,1.29,radius)*(1-smoothstep(kind==1?1.76:1.38,kind==1?1.83:1.43,radius));}
+ if(t>0)col*=1-.36*shape.x*smoothstep(orbit.z,orbit.z+.04,radius)*(1-smoothstep(orbit.w-.04,orbit.w,radius));}
  float spec=pow(saturate(dot(reflect(-L,rough),float3(0,0,1))),48);
  col+=float3(1,.92,.72)*spec*(1-land)*(.62+.35*live.y);
  float lava=0;
- if(kind==1){
+ if(heat>.01){
  float vein=abs(fb(p*7+detail*.25)-.49);
  lava=(exp(-vein*104)+.18*exp(-vein*18))*smoothstep(-.04,.028,h+.018);
- lava+=smoothstep(.075,.12,h)*.52+1.65*(1-smoothstep(.036,.086,caldera(p)));
- col+=float3(1,.21,.018)*lava*(1.1+.74*live.x+.32*live.z)*(1-snow);
+ lava+=smoothstep(.105,.18,h)*.27+1.65*(1-smoothstep(.12,.29,caldera(p)));
+ col+=float3(1,.21,.018)*lava*heat*(1.1+.74*live.x+.32*live.z)*(1-snow);
  }
  float towns=smoothstep(.42,.74,n(p*16)) * smoothstep(.57,.86,micro)*smoothstep(.0,.012,h)*(1-smoothstep(.03,.15,h));
  col+=float3(1,.62,.19)*towns*age*4*(1-day)*(1-snow);
@@ -187,9 +200,9 @@ float4 surface(Vertex i):SV_Target{
  float3 mist=lerp(tint*.16,float3(1,.985,.94),day*(.53+.47*diffuse));
  float folds=fb(p*34+clock*.12);
  mist*=.72+.47*folds+.36*(cloud-shadow);
- if(kind==3){
- mist=mist*float3(.45,.45,.82)+float3(.33,.52,1)*(.25+.46*live.z+.23*live.x)*cloud*folds;
- col+=float3(.19,.24,.84)*exp(-abs(h-.015)*88)*(.3+.4*live.x);
+ {
+ mist=lerp(mist,mist*float3(.45,.45,.82)+float3(.33,.52,1)*(.25+.46*live.z+.23*live.x)*cloud*folds,storm);
+ col+=storm*float3(.19,.24,.84)*exp(-abs(h-.015)*88)*(.3+.4*live.x);
  }
  col=lerp(col,mist,cloud*(.54+.36*cloud));
  col+=tint*pow(rim,3.4)*(.13+.41*day+.21*live.y);

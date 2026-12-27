@@ -66,7 +66,7 @@ impl Pipeline {
                 debris: out(|o| d.CreatePixelShader(bin!("debris"), None, o))?,
                 noise: out(|o| d.CreateShaderResourceView(&volume, None, o))?,
                 sampler,
-                params: out(|o| d.CreateBuffer(&D3D11_BUFFER_DESC { ByteWidth: 80, Usage: D3D11_USAGE_DEFAULT, BindFlags: D3D11_BIND_CONSTANT_BUFFER.0 as _, ..Default::default() }, None, o))?,
+                params: out(|o| d.CreateBuffer(&D3D11_BUFFER_DESC { ByteWidth: size_of::<crate::planet::Frame>() as u32, Usage: D3D11_USAGE_DEFAULT, BindFlags: D3D11_BIND_CONSTANT_BUFFER.0 as _, ..Default::default() }, None, o))?,
                 grid: out(|o| d.CreateBuffer(&D3D11_BUFFER_DESC { ByteWidth: grid.len() as u32 * 4, Usage: D3D11_USAGE_IMMUTABLE, BindFlags: D3D11_BIND_INDEX_BUFFER.0 as _, ..Default::default() }, Some(&init), o))?,
                 depth: None,
             })
