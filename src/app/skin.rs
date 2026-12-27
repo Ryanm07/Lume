@@ -356,7 +356,7 @@ impl App {
         let (x, w, b) = (q.left() + 34., q.width() - 68., q.height());
         let mut area = None;
         if self.page == Page::Now {
-            let offer = !self.planet.on && self.local() && self.now.path.is_some();
+            let offer = !self.planet.on && (self.local() && self.now.path.is_some() || self.tube && !self.web.song.video.is_empty() && !self.web.song.ad);
             area = self.now_page(ui, q.width(), b);
             if offer {
                 let label = tr("Planeta");

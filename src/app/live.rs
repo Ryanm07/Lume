@@ -109,7 +109,7 @@ impl App {
         let hears = self.hears();
         let l = &mut self.live;
         l.loud.watch((hears || (self.planet.on && local_planet)) && !self.tube);
-        if !(moving || hears) || !self.tube {
+        if !(moving || hears || self.planet.on && self.page==Page::Now && !self.mini) || !self.tube {
             l.meter = None
         } else if (check || l.meter.is_none())
             && let Some(pid) = self.web.pid()

@@ -6,6 +6,7 @@ mod keys;
 mod lists;
 mod live;
 mod planet;
+mod atlas;
 mod settings;
 mod shelf;
 mod skin;
@@ -151,6 +152,7 @@ pub struct App {
     mute: bool,
     live: live::Live,
     planet: planet::Planet,
+    atlas: atlas::Atlas,
     skin: skin::Skin,
     edit: editor::Edit,
     /// O clipe cobre quase toda a tela; e o tamanho da janela de antes, se não estava maximizada.
@@ -312,6 +314,7 @@ impl App {
             update_notice: None,
             updates: lume::updates::Updates::new(&dir),
             lists: lists::Lists::new(&dir),
+            atlas: atlas::Atlas::new(&dir),
             dir,
             prefs,
             lib,
@@ -1543,6 +1546,7 @@ impl App {
         }
         // Outros players
         self.web.tick();
+        self.observe_worlds(ctx);
         while let Ok(c) = self.pressed.try_recv() {
             match c {
                 _ if !self.tube => self.engine.send(c),
@@ -1555,6 +1559,7 @@ impl App {
         }
         self.esc = self.web.escaped();
         if let Some(done) = self.web.forgotten() {
+            if done { self.atlas.clear(); }
             let swap = std::mem::take(&mut self.swap);
             if swap && done {
                 self.sign_in()
@@ -1726,7 +1731,7 @@ impl lume::window::App for App {
             self.skin.places = look::places(&look(), size, now);
             self.tick_skin(&ctx);
             #[cfg(feature="roteiro")]
-            if self.planet.clean && self.local() && self.planet.on {
+            if self.planet.clean && (self.local() || self.tube) && self.planet.on {
                 return self.planet.scene(ui, ctx.content_rect(), &self.engine.loud,self.now.playing)
             }
             self.backdrop(ui, Rect::from_min_size(Pos2::ZERO, size), art.as_ref());
@@ -1784,6 +1789,7 @@ impl lume::window::App for App {
         }
     }
     fn on_exit(&mut self) {
+        self.atlas.save();
         self.lists.retry();
         if self.dirty || self.mute || self.prefs.tray {
             self.save()

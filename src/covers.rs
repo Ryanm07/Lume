@@ -350,6 +350,14 @@ impl Covers {
         self.map.retain(|_, s| !matches!(s.0, State::Ready(_)))
     }
     /// Capa de um endereço do YouTube Music.
+    /// Consulta apenas as miniaturas já exibidas pelo player.
+    pub fn known_color(&self, url: &str) -> Option<[u8;3]> {
+        if url.is_empty(){return None}
+        let k=key(&Ask{url:url.into(),..Default::default()});
+        [false,true].into_iter().find_map(|big| match &self.map.get(&(k,big))?.0 {
+            State::Ready(c)=>Some([c.tint.r(),c.tint.g(),c.tint.b()]), _=>None
+        })
+    }
     pub fn url(&mut self, url: &str, big: bool) -> Option<Cover> {
         if url.is_empty() { None } else { self.get(&Ask { url: url.to_owned(), ..Default::default() }, big) }
     }

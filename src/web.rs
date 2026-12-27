@@ -84,6 +84,8 @@ fn place(url: &str) -> Place {
 /// O que está tocando.
 #[derive(Clone, Debug, Default)]
 pub struct Song {
+    pub active: bool,
+    pub serial: u64,
     pub title: String,
     pub artist: String,
     pub thumb: String,
@@ -680,7 +682,7 @@ impl Web {
         if self.clip != Clip::On && self.clip != Clip::Looking {
             self.speed = 1.
         }
-        self.song = Song { title: i.title, artist: i.artist, thumb: i.thumb, video: i.video.clone(), secs: i.secs, playing: true, ..Default::default() };
+        self.song = Song { serial: self.song.serial.wrapping_add(1), title: i.title, artist: i.artist, thumb: i.thumb, video: i.video.clone(), secs: i.secs, playing: true, ..Default::default() };
         if self.clip == Clip::Looking {
             // Espera um instante pelo clipe, para a música não começar duas vezes.
             Self::js(&self.player, "pause()");
@@ -1953,6 +1955,7 @@ impl Web {
             return if self.failures < 4 { self.advance() } else { self.stop() };
         }
         self.song.ad = b.ad;
+        self.song.active = b.playing && !b.waiting && !b.ad && !b.ended;
         let blend = b.near && self.faded > 0.;
         if (b.ended || blend) && !b.ad && self.expect.is_none() {
             self.over = true;

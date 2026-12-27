@@ -1,13 +1,14 @@
 use super::*;
 use lume::planet::{Life, Sound};
 
-fn today() -> u64 {
+pub(super) fn today() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs()
 }
 #[derive(Default)]
 pub(super) struct Planet {
     pub on: bool,
     pub low: bool,
+    meter: Option<f32>,
     pending: bool,
     data: Option<(Sound, Life)>,
     started: u64,
@@ -27,8 +28,26 @@ pub(super) struct Planet {
 }
 impl Planet {
     pub fn update(&mut self, now: &Now) {
-        if self.started != now.started {
-            self.started = now.started;
+        self.meter = None;
+        self.reset(now.started);
+        let (ready, data) = now.listening.read();
+        self.pending = !ready;
+        self.data = data;
+    }
+    pub fn include(&mut self, extra: Life) {
+        if let Some((_, l)) = &mut self.data {
+            *l = atlas::together(*l, extra);
+        }
+    }
+    pub fn online(&mut self, id: u64, data: Option<(Sound, Life)>, volume: Option<f32>) {
+        self.reset(id);
+        self.data = data;
+        self.pending = data.is_none();
+        self.meter = Some(volume.unwrap_or(0.));
+    }
+    fn reset(&mut self, id: u64) {
+        if self.started != id {
+            self.started = id;
             self.time = 0.;
             self.levels = [0.; 3];
             self.rotation = Vec2::ZERO;
@@ -37,9 +56,6 @@ impl Planet {
             self.previous = [0.; 24];
             self.wave = 1.;
         }
-        let (ready, data) = now.listening.read();
-        self.pending = !ready;
-        self.data = data;
     }
     pub(super) fn scene(&mut self, ui: &mut Ui, q: Rect, loud: &lume::mood::Loud, playing: bool) {
         let response = ui.interact(q, ui.scope_id().with("planet"), Sense::drag());
@@ -58,26 +74,36 @@ impl Planet {
         let mut target = [0.; 3];
         if playing {
             self.time += dt;
-            let mut bands = [0.; 24];
-            loud.bands(&mut bands);
-            let avg = |a: usize, b: usize| bands[a..b].iter().sum::<f32>() / (b - a) as f32;
-            // Compara cada registro ao seu próprio nível recente. Um ataque pode
-            // atravessar a superfície mesmo quando a faixa tem pouca dinâmica.
-            let bass = avg(0, 6);
-            let air = avg(15, 24);
-            let energy = bass * 0.55 + avg(6, 15) * 0.32 + air * 0.13;
-            let flux = bands.iter().zip(self.previous).map(|(now, prev)| (now - prev).max(0.)).sum::<f32>() / 24.;
-            self.previous = bands;
-            for (base, sample) in self.baseline.iter_mut().zip([bass, air, energy]) {
-                *base += (sample - *base) * (1. - (-dt * 2.25).exp());
+            if let Some(x) = self.meter {
+                let volume = x.clamp(0., 1.).sqrt();
+                self.baseline[0] += (volume - self.baseline[0]) * (1. - (-dt * 3.).exp());
+                target = [0., 0., ((volume - self.baseline[0]) * 4.4).clamp(0., 1.)];
+            } else {
+                let mut bands = [0.; 24];
+                loud.bands(&mut bands);
+                let avg = |a: usize, b: usize| bands[a..b].iter().sum::<f32>() / (b - a) as f32;
+                // Compara cada registro ao seu próprio nível recente. Um ataque pode
+                // atravessar a superfície mesmo quando a faixa tem pouca dinâmica.
+                let bass = avg(0, 6);
+                let air = avg(15, 24);
+                let energy = bass * 0.55 + avg(6, 15) * 0.32 + air * 0.13;
+                let flux = bands.iter().zip(self.previous).map(|(now, prev)| (now - prev).max(0.)).sum::<f32>() / 24.;
+                self.previous = bands;
+                for (base, sample) in self.baseline.iter_mut().zip([bass, air, energy]) {
+                    *base += (sample - *base) * (1. - (-dt * 2.25).exp());
+                }
+                let relative = |x: f32, base: f32| ((x - base) * 4.6 + 0.41).clamp(0., 1.) * (x * 6.).min(1.);
+                let impact = ((energy - self.baseline[2]) * 6. + flux * 7.).clamp(0., 1.);
+                target = [relative(bass, self.baseline[0]), relative(air, self.baseline[1]), impact];
             }
-            let relative = |x: f32, base: f32| ((x - base) * 4.6 + 0.41).clamp(0., 1.) * (x * 6.).min(1.);
-            let impact = ((energy - self.baseline[2]) * 6. + flux * 7.).clamp(0., 1.);
-            target = [relative(bass, self.baseline[0]), relative(air, self.baseline[1]), impact];
+            let impact = target[2];
             self.wave = (self.wave + dt * 1.45).min(1.);
             if self.wave > 0.68 && impact > 0.57 && self.levels[2] < 0.51 {
                 self.wave = 0.
             }
+        }
+        if !playing && self.meter.is_some() {
+            self.baseline[0] *= (-dt * 4.).exp();
         }
         for (x, y) in self.levels.iter_mut().zip(target) {
             let speed = if y > *x { 16. } else { 5.8 };
@@ -101,13 +127,17 @@ impl Planet {
             self.levels = [0.; 3];
         }
         let mut frame = s.frame(self.rotation.x + self.time * 0.048, self.rotation.y - 0.17, self.zoom, self.time, self.levels, age, ice, self.low);
+        if self.meter.is_some() {
+            frame.0[6][2] *= 0.78 + 0.86 * self.baseline[0];
+            frame.0[2][2] = (self.levels[2] + 0.33 * self.baseline[0]).min(1.);
+        }
         frame.0[21][0] = self.wave;
         ui.painter().add(egui::PaintCallback { rect: q, callback: Arc::new(frame) });
     }
 }
 impl App {
     pub(super) fn planet_page(&mut self, ui: &mut Ui, w: f32, b: f32, esc: bool) -> bool {
-        if !self.local() || self.now.path.is_none() {
+        if if self.tube { self.web.song.video.is_empty() || self.web.song.ad } else { !self.local() || self.now.path.is_none() } {
             return false;
         }
         if !self.planet.on {
@@ -116,7 +146,10 @@ impl App {
         let label = tr("Planeta");
         let width = d::pill_w(ui, label);
 
-        self.planet.scene(ui, r(0., 0., w, b), &self.engine.loud, self.now.playing);
+        self.planet.scene(ui, r(0., 0., w, b), &self.engine.loud, if self.tube { self.web.song.active && self.web.song.playing && !self.web.loading() } else { self.now.playing });
+        if self.tube {
+            d::centered(ui, w * 0.5, b - 22., w - 24., tr("YouTube Music · Visual baseado nos dados da música"), font(13.), Color32::LIGHT_GRAY);
+        }
 
         let q = r(w - width - 26., 19., width, 34.);
         if d::pill(ui, q, label, true) || esc {

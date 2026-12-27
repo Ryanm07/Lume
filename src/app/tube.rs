@@ -573,6 +573,7 @@ impl App {
     fn sheet_list(&mut self, ui: &mut Ui, q: Rect, key: &Key) {
         let s = self.web.sheet(key);
         let Status::Ready(s) = s else { return self.trouble(ui, q, &s) };
+        if self.shelf==LIKED || self.shelf=="FEmusic_liked_videos" {self.atlas.opened(&s);}
         if s.sections.is_empty() {
             self.empty(ui, q, tr("Nada por aqui ainda"), tr("O que você salvar no YouTube Music aparece nesta página."), None);
             return;
@@ -590,6 +591,7 @@ impl App {
         let key = Key::Browse(link.clone());
         let status = self.web.sheet(&key);
         let ready = if let Status::Ready(s) = &status { s.clone() } else { Arc::new(Sheet::default()) };
+        if link.id.starts_with("VL") {self.atlas.opened(&ready);}
         let cover = self.covers.url(&ready.thumb, true).or_else(|| self.covers.url(&ready.thumb, false));
         if let Some(c) = &cover {
             d::glow(ui, self.across(440.), c.tint, 0.5)

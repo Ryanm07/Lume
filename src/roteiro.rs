@@ -120,6 +120,7 @@ impl lume::window::App for Play {
             "foco" => self.app.web().focus(),
             "pronto" => done=self.app.ready_world(),
             "fixo" => done=self.app.still_world(),
+            "astros" => done=self.app.test_tube_world(&v),
             "planeta" => self.app.test_world(nums[0] as u8, nums.get(1)==Some(&1.), nums.get(2)==Some(&1.)),
             "pagina" => self.app.show(&v),
             "tema" => self.app.dress(&v),
