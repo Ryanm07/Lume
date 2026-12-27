@@ -156,6 +156,34 @@ struct Route {
     list: Vec<Star>,
     at: usize,
     token: u64,
+    filter: usize,
+    /// Quando a faixa começou e quantas seguidas acabaram antes da hora.
+    began: Option<Instant>,
+    fails: u8,
+}
+impl Route {
+    /// Uma faixa que acaba cedo demais não tocou. Sem internet, isso evita uma rajada de pedidos.
+    fn ended(&mut self) -> bool {
+        let secs = self.list.get(self.at).map_or(0., |s| s.secs);
+        let short = self.began.is_some_and(|t| t.elapsed().as_secs_f32() < if secs > 0. { 6f32.min(secs * 0.5) } else { 6. });
+        self.fails = if short { self.fails + 1 } else { 0 };
+        self.fails < 4
+    }
+}
+/// Faixas pedidas por vez, e quantas restam na fila quando ela pede mais.
+const NEAR: usize = 25;
+const REFILL: usize = 5;
+/// O que o núcleo conta sobre a pessoa.
+#[derive(Debug, Default, PartialEq)]
+struct Totals {
+    worlds: usize,
+    heard: f64,
+    frozen: usize,
+    top: Option<u64>,
+}
+fn span(secs: f64) -> String {
+    let m = (secs / 60.) as u64;
+    if m >= 60 { format!("{} h {:02} min", m / 60, m % 60) } else { format!("{m} min") }
 }
 #[derive(Clone, Copy)]
 struct Flight {
@@ -163,7 +191,6 @@ struct Flight {
     zoom: f32,
     start: f64,
     target: u64,
-    queue: bool,
     waiting: Option<u64>,
 }
 #[derive(Default)]
@@ -176,6 +203,8 @@ pub(super) struct Galaxy {
     filter: usize,
     search: String,
     selected: Option<u64>,
+    /// Resumo aberto pelo núcleo.
+    core: bool,
     camera: Vec2,
     zoom: f32,
     flight: Option<Flight>,
@@ -294,11 +323,35 @@ impl Galaxy {
             let _ = library::store(&dir.join("ancoras.json"), &self.anchor);
         }
     }
-    fn neighbors(&self, star: &Star, net: bool) -> Vec<Star> {
-        let mut seen = HashSet::new();
-        let mut list = self.stars.iter().filter(|s| s.matches(self.filter, "") && s.playable(net) && seen.insert(s.world.id)).collect::<Vec<_>>();
+    /// As mais próximas de `star`, sem repetir as que já estão em `past`.
+    fn neighbors(&self, star: &Star, net: bool, filter: usize, past: &[Star]) -> Vec<Star> {
+        let mut seen = past.iter().map(|s| s.world.id).collect::<HashSet<_>>();
+        let mut list = self.stars.iter().filter(|s| s.matches(filter, "") && s.playable(net) && seen.insert(s.world.id)).collect::<Vec<_>>();
         list.sort_unstable_by_key(|s| ((s.center - star.center).length_sq().to_bits(), s.world.id));
-        list.into_iter().take(25).cloned().collect()
+        list.into_iter().take(NEAR).cloned().collect()
+    }
+    /// Perto do fim, a fila segue com as vizinhas da primeira música que ainda não entraram.
+    fn refill(&self, route: &mut Route, net: bool) {
+        if route.at + REFILL >= route.list.len()
+            && let Some(first) = route.list.first()
+        {
+            let more = self.neighbors(first, net, route.filter, &route.list);
+            route.list.extend(more);
+        }
+    }
+    fn totals(&self, today: u64) -> Totals {
+        let mut t = Totals::default();
+        let mut best = 0.;
+        for s in &self.stars {
+            t.worlds += 1;
+            t.heard += s.life.heard;
+            t.frozen += (s.life.ice(today) >= 0.5) as usize;
+            if s.life.heard > best {
+                best = s.life.heard;
+                t.top = Some(s.world.id);
+            }
+        }
+        t
     }
 }
 impl App {
@@ -315,7 +368,11 @@ impl App {
             g.cancel_route();
         }
         if g.in_queue() && (g.route.token == self.now.neighbor_done || g.route.token == self.web.neighbor_done) {
-            self.skip_neighbor(true);
+            if g.route.ended() {
+                self.skip_neighbor(true);
+            } else {
+                g.cancel_route();
+            }
         }
         let g = &mut self.galaxy;
         if g.simulated {
@@ -376,12 +433,14 @@ impl App {
         }
     }
     fn start_neighbor(&mut self, mut route: Route) {
+        self.galaxy.refill(&mut route, self.prefs.tube);
         while let Some(s) = route.list.get(route.at) {
             self.galaxy.serial += 1;
             route.token = self.galaxy.serial;
+            route.began = Some(Instant::now());
             let id = route.token;
             if let Some(path) = &s.path
-                && !(self.galaxy.filter == 2 && !s.video.is_empty() && self.prefs.tube)
+                && !(route.filter == 2 && !s.video.is_empty() && self.prefs.tube)
             {
                 self.remote.chosen = None;
                 self.leave_remote(true);
@@ -406,6 +465,7 @@ impl App {
     }
     pub(super) fn skip_neighbor(&mut self, next: bool) {
         let mut route = std::mem::take(&mut self.galaxy.route);
+        self.galaxy.refill(&mut route, self.prefs.tube);
         route.at = if next { route.at + 1 } else { route.at.saturating_sub(1) };
         if route.at >= route.list.len() {
             if self.tube {
@@ -439,6 +499,8 @@ impl App {
         }
     }
 }
+/// Raio do núcleo, em coordenadas do disco.
+const CORE: f32 = 0.085;
 const WHITE: Color32 = Color32::from_rgb(242, 245, 255);
 const DIM: Color32 = Color32::from_rgb(167, 183, 207);
 const GOLD: Color32 = Color32::from_rgb(255, 205, 135);
@@ -516,6 +578,7 @@ impl Galaxy {
         let sparse = soft((65. - self.stars.len() as f32) / 55.);
         let sparse_glow = soft((450. - self.stars.len() as f32) / 425.);
         let detail = (soft((self.zoom - 4.) / 7.) + sparse * 2.).min(1.);
+        let top = self.totals(today).top;
         let crowd = (700. / self.stars.len().max(1) as f32).powf(0.23).clamp(0.47, 1.);
         for (index, s) in self.stars.iter().enumerate() {
             let p = q.center() + (s.center - self.camera) * scale;
@@ -557,6 +620,17 @@ impl Galaxy {
             let core = Color32::from_rgb_additive(c.r(), c.g(), c.b());
             let rect = Rect::from_center_size(p, Vec2::splat(radius * 2.));
             stars.add_rect_with_uv(rect, Rect::from_min_max(Pos2::ZERO, pos2(1., 1.)), core);
+            // Coroa da mais ouvida: um halo dourado e quatro raios finos.
+            if Some(s.world.id) == top && hit && !s.off {
+                let size = radius.max(rad * 1.5 * detail);
+                let glow = |k: f32| {
+                    let c = GOLD.gamma_multiply(k * (1. - flight));
+                    Color32::from_rgb_additive(c.r(), c.g(), c.b())
+                };
+                for (shape, k) in [(vec2(5., 5.), 0.42), (vec2(8.5, 0.55), 0.8), (vec2(0.55, 8.5), 0.8)] {
+                    stars.add_rect_with_uv(Rect::from_center_size(p, shape * size), Rect::from_min_max(Pos2::ZERO, pos2(1., 1.)), glow(k));
+                }
+            }
             if current || chosen {
                 markers.push((p, rad, current));
             }
@@ -593,6 +667,11 @@ impl Galaxy {
             painter.add(egui::PaintCallback { rect: Rect::from_center_size(p, size), callback: Arc::new(f) });
         }
         if flight == 0. && !self.snapshot {
+            if hover.is_none() && mouse.is_some_and(|m| self.heart(q, m)) {
+                let c = q.center() - self.camera * scale;
+                painter.circle_stroke(c, (scale * CORE).max(16.), Stroke::new(1., Color32::from_white_alpha(if self.core { 120 } else { 70 })));
+                ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+            }
             for (p, r, playing) in markers {
                 let radius = if detail > 0.5 { r * 1.16 + 9. } else { 12. };
                 let color = if playing { GOLD } else { WHITE };
@@ -615,6 +694,11 @@ impl Galaxy {
             }
         }
         hover
+    }
+    /// O ponteiro está sobre o núcleo.
+    fn heart(&self, q: Rect, p: Pos2) -> bool {
+        let scale = (q.width() * 0.435).min(q.height() * 0.588) * self.zoom;
+        p.distance(q.center() - self.camera * scale) < (scale * CORE).max(16.)
     }
     fn capture(&mut self, ui: &Ui, dir: PathBuf) {
         self.snapshot = true;
@@ -713,9 +797,10 @@ impl App {
                 }
             } else if t - f.start >= 3.35 {
                 if let Some(s) = g.stars.iter().find(|s| s.world.id == f.target) {
-                    let list = if f.queue { g.neighbors(s, net) } else { vec![s.clone()] };
+                    let list = g.neighbors(s, net, g.filter, &[]);
+                    let filter = g.filter;
                     g.flight = Some(Flight { waiting: Some(self.now.started), ..f });
-                    self.start_neighbor(Route { list, ..Default::default() });
+                    self.start_neighbor(Route { list, filter, ..Default::default() });
                 } else {
                     g.flight = None;
                 }
@@ -723,7 +808,10 @@ impl App {
             return;
         }
         if pressed(Key::Escape) {
-            self.go_back();
+            if !std::mem::take(&mut g.core) {
+                self.go_back();
+            }
+            ctx.request_repaint();
             return;
         }
         let canvas = ui.interact(r(0., 76., w, h - 152.), Id::unique("disc"), Sense::click_and_drag());
@@ -733,6 +821,7 @@ impl App {
         }
         if canvas.clicked() {
             g.selected = hover;
+            g.core = hover.is_none() && !g.core && canvas.interact_pointer_pos().is_some_and(|p| g.heart(q, p));
             ui.ctx().request_repaint();
         }
         let mut fly = canvas.double_clicked() && hover.is_some();
@@ -798,6 +887,7 @@ impl App {
         if button(ui, r(w - 216., 20., 146., 34.), tr("Música atual"), false) {
             g.search.clear();
             g.filter = 0;
+            g.core = false;
             if let Some(id) = current {
                 g.focus(id)
             } else {
@@ -814,6 +904,7 @@ impl App {
         let matches = g.stars.iter().filter(|s| s.matches(g.filter, &query)).collect::<Vec<_>>();
         let count = matches.len();
         if change {
+            g.core = false;
             g.selected = if query.is_empty() { None } else { matches.first().map(|s| s.world.id) };
             g.camera = Vec2::ZERO;
             g.zoom = 1.;
@@ -825,6 +916,7 @@ impl App {
                 let i = matches.iter().position(|s| Some(s.world.id) == g.selected).map_or(0, |i| if back { (i + count - 1) % count } else { (i + 1) % count });
                 let s = matches[i];
                 g.selected = Some(s.world.id);
+                g.core = false;
                 if g.zoom > 1.2 {
                     g.camera = s.center;
                 }
@@ -881,20 +973,44 @@ impl App {
                 g.batch.version = None;
             }
         }
-        if let Some(s) = matches.iter().find(|s| Some(s.world.id) == g.selected) {
+        if g.core {
+            let t = g.totals(planet::today());
+            let best = t.top.and_then(|id| g.stars.iter().find(|s| s.world.id == id));
+            let name = best.map_or("–".to_owned(), |s| s.title.clone());
+            let cells = [(tr("Tempo ouvido"), span(t.heard)), (tr("Planetas"), t.worlds.to_string()), (tr("Congelados"), t.frozen.to_string()), (tr("Mais ouvida"), name)];
+            d::fill(ui, r(22., h - 80., w - 44., 68.), 19, INK);
+            let head = if w < 1080. { 0. } else { 190. };
+            if head > 0. {
+                d::text(ui, 45., bottom, head - 20., tr("Sua galáxia"), title(19.), GOLD);
+            }
+            let left = 45. + head;
+            let room = w - 90. - head;
+            let mut x = left;
+            for (i, (label, value)) in cells.iter().enumerate() {
+                let wide = room * [0.21, 0.16, 0.18, 0.45][i];
+                d::text(ui, x, bottom - 12., wide - 16., value, bold(18.), WHITE);
+                d::text(ui, x, bottom + 11., wide - 16., label, font(13.), DIM);
+                if i == 3 && best.is_some() && d::hit(ui, r(x - 10., h - 76., wide, 60.), label, 31).clicked() {
+                    g.core = false;
+                    g.focus(t.top.unwrap());
+                    ui.ctx().request_repaint();
+                    return;
+                }
+                x += wide;
+            }
+        } else if let Some(s) = matches.iter().find(|s| Some(s.world.id) == g.selected) {
             let source = match (s.path.is_some(), s.video.is_empty()) {
                 (true, false) => "PC + YouTube",
                 (true, true) => "PC",
                 _ => "YouTube Music",
             };
             d::fill(ui, r(22., h - 80., w - 44., 68.), 19, INK);
-            d::text(ui, 45., bottom - 14., w - 431., &s.title, bold(18.), WHITE);
-            d::text(ui, 45., bottom + 10., w - 431., &format!("{source}   ·   {}", s.artist), font(14.), DIM);
+            d::text(ui, 45., bottom - 14., w - 260., &s.title, bold(18.), WHITE);
+            d::text(ui, 45., bottom + 10., w - 260., &format!("{source}   ·   {}", s.artist), font(14.), DIM);
             if s.playable(net) {
-                fly |= button(ui, r(w - 347., bottom - 22., 124., 37.), tr("Tocar"), true);
-                let queue = button(ui, r(w - 212., bottom - 22., 169., 37.), tr("Tocar por aqui"), false);
-                if fly || queue {
-                    g.flight = Some(Flight { from: g.camera, zoom: g.zoom, start: t, target: s.world.id, queue, waiting: None });
+                fly |= button(ui, r(w - 167., bottom - 22., 124., 37.), tr("Tocar"), true);
+                if fly {
+                    g.flight = Some(Flight { from: g.camera, zoom: g.zoom, start: t, target: s.world.id, waiting: None });
                     ui.ctx().request_repaint();
                 }
             } else {
@@ -984,7 +1100,7 @@ mod tests {
     fn mixed_order_without_repeats() {
         let mut g = Galaxy::default();
         g.stars = vec![test_star(1, 0., false), test_star(2, 0.4, true), test_star(3, 0.1, true), test_star(4, 0.2, false), test_star(3, 0.1, true)];
-        let list = |g: &Galaxy, net| g.neighbors(&g.stars[0], net).into_iter().map(|s| s.world.id).collect::<Vec<_>>();
+        let list = |g: &Galaxy, net| g.neighbors(&g.stars[0], net, g.filter, &[]).into_iter().map(|s| s.world.id).collect::<Vec<_>>();
         assert_eq!(list(&g, true), [1, 3, 4, 2]);
         assert_eq!(list(&g, false), [1, 4]);
         g.stars[3].off = true;
@@ -1011,12 +1127,45 @@ mod tests {
         assert!((p - location(Sound { id: 42, ..world })).length() < 0.5);
     }
     #[test]
+    fn queue_goes_on_without_repeats() {
+        let mut g = Galaxy::default();
+        g.stars = (0..60).map(|i| test_star(i + 1, i as f32 * 0.01, i % 2 == 1)).collect();
+        let mut route = Route { list: g.neighbors(&g.stars[0], true, 0, &[]), ..Default::default() };
+        assert_eq!(route.list.len(), 25);
+        for at in 0..60 {
+            route.at = at;
+            g.refill(&mut route, true);
+            assert!(route.list.len() > at);
+        }
+        assert_eq!(route.list.iter().map(|s| s.world.id).collect::<Vec<_>>(), (1..=60).collect::<Vec<_>>());
+    }
+    #[test]
+    fn offline_stops_soon() {
+        let mut route = Route { list: vec![test_star(1, 0., true)], began: Some(Instant::now()), ..Default::default() };
+        assert_eq!([(); 4].map(|_| route.ended()), [true, true, true, false]);
+        route.began = Instant::now().checked_sub(Duration::from_secs(30));
+        assert!(route.ended());
+        assert_eq!(route.fails, 0);
+    }
+    #[test]
+    fn core_counts() {
+        let mut g = Galaxy::default();
+        g.stars = vec![test_star(1, 0., false), test_star(2, 0.1, true), test_star(3, 0.2, false)];
+        assert_eq!(g.totals(0).top, None);
+        g.stars[1].life = Life { heard: 3900., last: 1000, frost: 0. };
+        g.stars[2].life = Life { heard: 60., last: 1000, frost: 1. };
+        assert_eq!(g.totals(1000), Totals { worlds: 3, heard: 3960., frozen: 1, top: Some(2) });
+        assert_eq!(span(3960.), "1 h 06 min");
+        assert_eq!(span(59.), "0 min");
+    }
+    #[test]
     fn one_and_empty() {
         let mut g = Galaxy::default();
         let s = test_star(1, 0., false);
-        assert!(g.neighbors(&s, true).is_empty());
+        assert!(g.neighbors(&s, true, 0, &[]).is_empty());
+        assert_eq!(g.totals(0), Totals::default());
         g.stars.push(s.clone());
-        assert_eq!(g.neighbors(&s, true).len(), 1);
+        assert_eq!(g.neighbors(&s, true, 0, &[]).len(), 1);
         g.focus(1);
         assert_eq!(g.selected, Some(1));
     }

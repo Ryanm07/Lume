@@ -163,7 +163,15 @@ impl Atlas {
         }
         self.seen = Some(s.clone());
         for i in s.sections.iter().flat_map(|s| &s.items) {
-            self.remember(i)
+            // Num álbum as faixas usam a capa e o artista dele, como na fila.
+            let mut i = i.clone();
+            if i.thumb.is_empty() {
+                i.thumb = s.thumb.clone()
+            }
+            if i.artist.is_empty() {
+                i.artist = s.sub.split("  ·  ").next().unwrap_or_default().to_owned()
+            }
+            self.remember(&i)
         }
     }
     pub fn fix(e: &mut Entry, c: &Covers) {

@@ -89,7 +89,22 @@ float3 spiral(Quad i){
  float lane=pow(.5+.5*cos(phase-.81),6)*smoothstep(.29,.69,strand+.52*(silk-.5));
  col*=1-float3(.79,.86,.93)*lane*farFade*smoothstep(.028,.29,r);
  col+=float3(.99,.28,.24)*smoothstep(.63,.85,silk)*arm*farFade*.82;
- col*=lerp(1,.24,smoothstep(2,22,cam.y));
+ // De perto, os braços dão lugar a uma nebulosa presa ao disco, sem esticar.
+ float near=smoothstep(2,9,cam.y);
+ if(near>0){
+  float warp=fb(float3(p*9,7));
+  float3 v=float3(p*17+warp*3.4,5+warp*1.6);
+  float gas=fb(v);
+  float wisp=fb(v*3.6+gas*2.3);
+  float veil=smoothstep(.36,.74,gas*.68+wisp*.32);
+  float glowing=.16+.84*smoothstep(.1,.9,.5+.5*cos(2*atan2(q.y,q.x)-9.1*r));
+  float3 tint=lerp(float3(.10,.27,.50),float3(.66,.24,.27),smoothstep(.46,.66,warp));
+  float3 mist=float3(.008,.013,.030)+tint*veil*veil*(.10+.34*glowing)*farFade;
+  mist+=float3(.42,.66,.92)*pow(veil*wisp,3)*.30*glowing*farFade;
+  mist+=float3(1,.53,.28)*exp(-5.4*r)*(.10+.30*veil)+float3(1,.88,.74)*exp(-30*length(p))*1.5;
+  col=lerp(col,mist,near);
+  brightness=lerp(brightness,.35*veil,near);
+ }
  // Estrelas de fundo com paralaxe em três planos.
  [unroll]for(int j=0;j<3;j++){
    float rate=(j==0?88:j==1?207:397);
@@ -99,6 +114,13 @@ float3 spiral(Quad i){
    float2 delta=frac(cell)-.15-.7*float2(hash(id+8),hash(id+39));
    float s=exp(-dot(delta,delta)*(j==0?135:47));
    col+=lerp(float3(.62,.77,1),float3(1,.88,.75),pick)*s*smoothstep(.934-.24*brightness,1,hash(id+6))*(.26+.88*brightness)*lerp(1,.28,smoothstep(3,15,cam.y));
+ }
+ if(near>0){
+  float2 sky=i.uv*cam.y*25+cam.zw*float2(1,-1)*4;
+  float2 spot=floor(sky);
+  float2 off=frac(sky)-.2-.6*float2(hash(spot+3),hash(spot+51));
+  float shine=smoothstep(.72,1,hash(spot+17));
+  col+=lerp(float3(.60,.76,1),float3(1,.86,.70),hash(spot+29))*shine*near*(1.1*exp(-dot(off,off)*1500)+.10*exp(-dot(off,off)*160));
  }
  float grain=hash(floor(i.pos.xy))-.5;
  return max(0,col*(1+.12*grain)+grain*.013);

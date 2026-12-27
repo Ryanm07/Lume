@@ -591,7 +591,9 @@ impl App {
         let key = Key::Browse(link.clone());
         let status = self.web.sheet(&key);
         let ready = if let Status::Ready(s) = &status { s.clone() } else { Arc::new(Sheet::default()) };
-        if link.id.starts_with("VL") {self.atlas.opened(&ready);}
+        if link.id.starts_with("VL") || link.id.starts_with("MPREb") {
+            self.atlas.opened(&ready);
+        }
         let cover = self.covers.url(&ready.thumb, true).or_else(|| self.covers.url(&ready.thumb, false));
         if let Some(c) = &cover {
             d::glow(ui, self.across(440.), c.tint, 0.5)

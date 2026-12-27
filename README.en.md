@@ -22,6 +22,16 @@ A music player for Windows, written in Rust. It plays the music on your PC, foll
 
 The songs, artists and covers in the screenshots are made up.
 
+## New in 1.4.0
+
+![Galaxy](arte/fotos/galaxia.jpg)
+
+- **Every song becomes a planet.** For music on your PC, terrain, weather and colors come from analyzing the sound. For YouTube Music, they come from the title, artist, duration and cover color. Lume does not download the audio.
+- **Planets change with you.** They develop as you listen. After 7 days without a play, they slowly start to freeze.
+- **Galaxy.** All your songs live on one map. Drag to pan, scroll to zoom and double-click to play. When a song ends, Lume moves on to its neighbors.
+- **The light at the center.** Click it to see time listened, planets, frozen planets and your most played song, which wears a crown.
+- **YouTube Music in the galaxy.** It includes songs you play, your likes, and the playlists and albums you open. This is the least tested part, so please open an issue if something is missing.
+
 ## New in 1.3.0
 
 - **Local playlists.** In **Playlists**, create, rename or delete a list with confirmation. Add files with the button, drop them onto a list or right-click a song. Drag the handle on the left to reorder tracks. Play in order or shuffle. Removing a track keeps the file on disk.
@@ -40,7 +50,7 @@ cargo run --release
 
 ## Privacy
 
-Lume has no server, no account of its own and no usage tracking. Your music files are never uploaded. The library, settings, covers, playlists and volume measurements stay in `%LOCALAPPDATA%\Lume\player`. Automatic online checks are off by default. **Settings > About** lists what each feature sends.
+Lume has no server, no account of its own and no usage tracking. Your music files are never uploaded. The library, settings, covers, playlists, volume measurements, planets and listening history stay in `%LOCALAPPDATA%\Lume\player`. Automatic online checks are off by default. **Settings > About** lists what each feature sends.
 
 | Feature | Destination | Data sent |
 | --- | --- | --- |

@@ -21,6 +21,16 @@ Player de música para Windows, feito em Rust. Toca o que está no seu PC, acomp
 - **7 idiomas:** português do Brasil e de Portugal, inglês, espanhol, francês, chinês e japonês. Muda em **Ajustes > Idioma**. As traduções ficam em `src/lang.tsv`, uma linha por texto; ainda sem revisão de nativos, então correções são bem-vindas.
 - **Leve:** a tela é desenhada direto pelo Direct3D, sem navegador. O WebView2 só entra quando você usa o YouTube Music.
 
+## Novidades da 1.4.0
+
+![Galáxia](arte/fotos/galaxia.jpg)
+
+- **Cada música vira um planeta.** Nas músicas do PC, relevo, clima e cores saem da análise do som. Nas do YouTube Music, saem do título, do artista, da duração e da cor da capa; o Lume não baixa o áudio.
+- **O planeta muda com você.** Ele se desenvolve conforme você ouve. Depois de 7 dias sem tocar, começa a congelar aos poucos.
+- **Galáxia.** Todas as músicas ficam em um mapa só. Arraste para mover, role para aproximar e clique duas vezes para tocar. Quando a música acaba, o Lume segue para as vizinhas.
+- **Luz do centro.** Clique nela para ver o tempo ouvido, os planetas, os congelados e a mais ouvida, que ganha uma coroa.
+- **YouTube Music na galáxia.** Entram as músicas tocadas, as curtidas e as das playlists e dos álbuns que você abrir. Esta parte é a menos testada; se algo não aparecer, abra uma issue.
+
 ## Novidades da 1.3.0
 
 - **Playlists do PC.** Em **Playlists**, crie, renomeie e exclua listas com confirmação. Adicione arquivos pelo botão, arrastando para a lista ou clicando com o botão direito em uma música. Arraste a alça à esquerda de uma faixa para mudar a ordem. Use **Tocar** ou **Embaralhar**. Remover uma faixa preserva o arquivo.
@@ -74,7 +84,7 @@ cargo test --lib
 
 ## Privacidade
 
-O Lume não tem servidor, conta própria nem coleta de uso. Biblioteca, ajustes, capas, playlists e medições de volume ficam em `%LOCALAPPDATA%\Lume\player`. Seus arquivos de música nunca são enviados.
+O Lume não tem servidor, conta própria nem coleta de uso. Biblioteca, ajustes, capas, playlists, medições de volume, planetas e histórico de escuta ficam em `%LOCALAPPDATA%\Lume\player`. Seus arquivos de música nunca são enviados.
 
 | Recurso | Para onde vai | O que é enviado |
 | --- | --- | --- |
