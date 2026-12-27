@@ -11,6 +11,11 @@ fn main() {
         }
     }
     let to = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap());
+    println!("cargo:rerun-if-changed=src/world.hlsl");
+    let world = std::fs::read("src/world.hlsl").unwrap();
+    for (name, target) in [("globe", "vs_4_0"), ("surface", "ps_4_0"), ("quad", "vs_4_0"), ("space", "ps_4_0"), ("debris", "ps_4_0")] {
+        std::fs::write(to.join(format!("{name}.bin")), shader(&world, name, target)).unwrap()
+    }
     let code = std::fs::read("src/gpu.hlsl").unwrap();
     for (name, target) in [("vs", "vs_4_0"), ("ps", "ps_4_0")] {
         std::fs::write(to.join(format!("{name}.bin")), shader(&code, name, target)).unwrap()

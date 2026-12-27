@@ -122,3 +122,22 @@ mod tests {
         }
     }
 }
+
+/// Cinco vetores de quatro componentes, alinhados como o cbuffer do HLSL.
+#[derive(Clone, Copy)]
+pub struct Frame(pub [[f32; 4]; 5]);
+impl Sound {
+    pub fn biome(self) -> u8 {
+        if self.bass > 0.72 && self.rhythm + self.air * 9. > 3.5 {
+            1
+        } else if self.tone < 0.24 && self.bass > 0.65 {
+            3
+        } else if self.rhythm < 1.3 && self.change < 0.1 {
+            0
+        } else if self.air > 0.15 && self.rhythm > 3.3 {
+            4
+        } else {
+            2
+        }
+    }
+}

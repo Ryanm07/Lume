@@ -21,7 +21,12 @@ struct Texture {
     view: ID3D11ShaderResourceView,
     sampler: ID3D11SamplerState,
 }
+mod world;
 pub struct Gpu {
+    world: Option<world::Pipeline>,
+    vertex: ID3D11VertexShader,
+    pixel: ID3D11PixelShader,
+    layout: ID3D11InputLayout,
     device: ID3D11Device,
     ctx: ID3D11DeviceContext,
     chain: IDXGISwapChain1,
@@ -111,7 +116,7 @@ impl Gpu {
             ctx.VSSetConstantBuffers(0, Some(&[Some(screen.clone())]));
             ctx.OMSetBlendState(&blend, None, u32::MAX);
             ctx.RSSetState(&raster);
-            Ok(Self { device, ctx, chain, target: None, size, screen, vertices: (None, 0), indices: (None, 0), textures: HashMap::new() })
+            Ok(Self { world: None, vertex, pixel, layout, device, ctx, chain, target: None, size, screen, vertices: (None, 0), indices: (None, 0), textures: HashMap::new() })
         }
     }
     /// Desenha e mostra um quadro. Um erro aqui quer dizer que a placa foi reiniciada: é preciso criar outra `Gpu`.
@@ -162,7 +167,31 @@ impl Gpu {
             self.ctx.IASetVertexBuffers(0, 1, Some(&self.vertices.0), Some(&(size_of::<Vertex>() as u32)), Some(&0));
             self.ctx.IASetIndexBuffer(self.indices.0.as_ref(), DXGI_FORMAT_R32_UINT, 0);
             let (mut v, mut i, mut last) = (0, 0, None);
-            for (clip, m) in list() {
+            let mut used = false;
+            for part in meshes {
+                let clip = part.clip_rect;
+                let m = match &part.primitive {
+                    Primitive::Callback(cb) => {
+                        if let Some(frame) = cb.callback.downcast_ref::<crate::planet::Frame>() {
+                            if self.world.is_none() {
+                                self.world = Some(world::Pipeline::new(&self.device)?);
+                            }
+                            let rect = cb.rect * scale;
+                            self.world.as_mut().unwrap().draw(&self.device, &self.ctx, &self.target, rect, clip * scale, *frame)?;
+                            used = true;
+                            self.ctx.RSSetViewports(Some(&[D3D11_VIEWPORT { Width: w, Height: h, MaxDepth: 1., ..Default::default() }]));
+                            self.ctx.IASetInputLayout(&self.layout);
+                            self.ctx.IASetIndexBuffer(self.indices.0.as_ref(), DXGI_FORMAT_R32_UINT, 0);
+                            self.ctx.VSSetShader(&self.vertex, None);
+                            self.ctx.PSSetShader(&self.pixel, None);
+                            self.ctx.VSSetConstantBuffers(0, Some(&[Some(self.screen.clone())]));
+                            last = None;
+                        }
+                        continue;
+                    }
+                    Primitive::Mesh(m) if !m.is_empty() => m,
+                    _ => continue,
+                };
                 let edge = |x: f32, max: f32| (x * scale).round().clamp(0., max) as i32;
                 let cut = RECT { left: edge(clip.min.x, w), top: edge(clip.min.y, h), right: edge(clip.max.x, w), bottom: edge(clip.max.y, h) };
                 if cut.right > cut.left
@@ -179,6 +208,9 @@ impl Gpu {
                 }
                 v += m.vertices.len() as i32;
                 i += m.indices.len() as u32
+            }
+            if !used {
+                self.world = None;
             }
         }
         Ok(())
