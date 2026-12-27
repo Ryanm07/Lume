@@ -1,5 +1,5 @@
 //! Um relógio por execução da música. A tela pode desaparecer sem parar o relógio.
-use super::{Life, Sound, analyze};
+use super::{Life, Sound, identity};
 use crate::library;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -67,25 +67,29 @@ impl Stamp {
 }
 #[derive(Serialize, Deserialize)]
 struct Cache {
+    version: u8,
     stamp: Stamp,
     sound: Sound,
 }
-fn cached(dir: &Path, path: &Path, cancel: &AtomicBool) -> Option<Sound> {
+pub fn cached(dir: &Path, path: &Path, cancel: &AtomicBool) -> Option<Sound> {
     use std::hash::{DefaultHasher, Hash, Hasher};
     let mut h = DefaultHasher::new();
     path.hash(&mut h);
     let cache = dir.join("analise-v2").join(format!("{:016x}.json", h.finish()));
     let stamp = Stamp::new(path)?;
     if let Some(c) = library::load::<Cache>(&cache)
+        && c.version == 3
         && c.stamp == stamp
     {
         return Some(c.sound);
     }
-    let sound = analyze(path, cancel)?;
+    let mut print = identity::Print::default();
+    let sound = super::scan(crate::engine::decode(path).ok()?, cancel, &mut print)?;
     if Stamp::new(path)? != stamp {
         return None;
     }
-    let _ = library::store(&cache, &Cache { stamp, sound });
+    let sound = identity::resolve(dir, sound, print);
+    let _ = library::store(&cache, &Cache { version: 3, stamp, sound });
     Some(sound)
 }
 struct Track {

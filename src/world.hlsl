@@ -78,10 +78,14 @@ float4 space(Quad i):SV_Target{
  }
  col+=tint*weather.z*(.14+.86*k)*(exp(-d*9)*.32+exp(-d*36)*.56)*(.82+.42*live.x+.48*live.z);
  float2 polar=rot(q,shape.z*.52);
- float mid=1.05+.046*sin(polar.x*11+clock*.38)+.026*sin(polar.x*27+clock*.5)+.112*live.y;
- float glow=exp(-abs(r-mid)*(23-10*live.y))*smoothstep(.6,1.,abs(polar.y));
- float curtain=n(float3(polar.x*110,polar.y*3,clock*.48));
- col+=lerp(float3(.12,1,.68),tint,.45)*glow*world.y*(.08+1.64*live.y+.78*curtain+live.z*.85);
+ if(world.y>0 && polar.y>.56){
+ float az=atan2(polar.x,polar.y)+clock*.04;
+ float height=max(0,r-.99);
+ float fold=fb(float3(az*6+height*.7,clock*.12,seed));
+ float silk=n(float3(az*79+fold*7,height*2,clock*.12));
+ float curtain=exp(-height*(7+6*fold))*smoothstep(.56,1.,polar.y)*smoothstep(.22,.64,fold);
+ col+=lerp(float3(.1,.85,.62),float3(.23,.44,.91),saturate(height*5))*curtain*world.y*(.36+.45*silk)*(.9+.6*live.y);
+ }
  [unroll]for(int m=0;m<4;m++){
  float4 moon=moons[m];
  float life=smoothstep(.07+.19*m,.29+.19*m,age);
@@ -158,8 +162,8 @@ float clouds(float3 p){
  u+=float3(fb(u),fb(u+12),fb(u-9))*1.45;
  float w=fb(u+clock*.023)+.14*(fb(p*24+clock*.056)-.5);
  w+=storm*spin*(.13*sin(35*length(a)+atan2(a.y,a.x)*3+clock*.28+5*fb(u))-.09);
- float cutoff=.66-.258*weather.y+.082*(beat.w-.5);
- return smoothstep(cutoff,cutoff+.19,w+live.y*.104+live.z*.046);
+ float cutoff=.664-.194*weather.y+.082*(beat.w-.5);
+ return smoothstep(cutoff,cutoff+.19,w+.016*live.y+.008*live.z);
 }
 float4 surface(Vertex i):SV_Target{
  float3 p=normalize(i.p),v=normalize(i.v);
@@ -209,7 +213,7 @@ float4 surface(Vertex i):SV_Target{
  float shimmer=smoothstep(.46,.69,detail+.11*live.y);
  col+=(1-land)*(1-snow)*(.4+.6*day)*(1-heat)*(
    float3(1,.92,.72)*spec*(.58+.66*live.y)+
-   lerp(waterColor.rgb,1,.44)*(foam+.68*surge+.46*live.y*shimmer+.21*live.z));
+   lerp(waterColor.rgb,1,.44)*(foam*.46+.31*surge+.22*live.y*shimmer+.068*live.z));
  col+=land*(1-snow)*surge*(.19+.19*live.x)*lerp(tint,stone,.37);
  float lava=0;
  if(heat>.01){
@@ -226,13 +230,13 @@ float4 surface(Vertex i):SV_Target{
  col*=1-shadow*.38;
  float3 mist=lerp(tint*.16,float3(1,.985,.94),day*(.53+.47*diffuse));
  float folds=fb(p*34+clock*.12);
- mist*=.69+.47*folds+.36*(cloud-shadow)+.3*live.y;
+ mist*=.69+.47*folds+.36*(cloud-shadow)+.18*live.y;
  mist+=tint*.46*live.z*folds;
  {
  mist=lerp(mist,mist*float3(.45,.45,.82)+float3(.33,.52,1)*(.25+.46*live.z+.23*live.x)*cloud*folds,storm);
- col+=storm*float3(.19,.24,.84)*exp(-abs(h-.015)*88)*(.3+.4*live.x);
+ col+=storm*float3(.11,.28,.51)*exp(-abs(h-.015)*88)*(.3+.4*live.x);
  }
- col=lerp(col,mist,cloud*(.54+.36*cloud));
+ col=lerp(col,min(mist,1),cloud*(.24+.20*cloud));
 
  // Acentos locais: luz nas encostas e nas bordas das nuvens, sem pulsar a tela toda.
  float glint=live.z*(.31*land*detail+.45*cloud*(1-cloud));

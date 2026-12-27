@@ -1,5 +1,6 @@
 //! Assinatura do PCM e evolução local. Nunca depende do nome, das tags ou do volume de saída.
 pub mod history;
+mod identity;
 use crate::engine;
 use rodio::Source;
 use serde::{Deserialize, Serialize};
@@ -20,12 +21,17 @@ pub struct Sound {
     pub dynamics: f32,
     pub width: f32,
     pub pulse: f32,
+    #[serde(default)]
+    pub family: u64,
 }
 pub fn analyze(path: &Path, stop: &AtomicBool) -> Option<Sound> {
     let src = engine::decode(path).ok()?;
     measure(src, stop)
 }
 fn measure(src: impl Source, stop: &AtomicBool) -> Option<Sound> {
+    scan(src, stop, &mut identity::Print::default())
+}
+fn scan(src: impl Source, stop: &AtomicBool, print: &mut identity::Print) -> Option<Sound> {
     let rate = src.sample_rate().get();
     let channels = src.channels().get() as usize;
     let frame = (rate as usize / 50).max(1) * channels;
@@ -65,6 +71,7 @@ fn measure(src: impl Source, stop: &AtomicBool) -> Option<Sound> {
         energy += x * x;
         block += x * x;
         n += 1;
+        print.push([x * x, *a * *a, (x - *b).powi(2)], n, rate, channels);
         if n % frame as u64 == 0 {
             let rms = (block / frame as f64).sqrt();
             if rms > last * 1.38 + 0.009 {
@@ -89,8 +96,10 @@ fn measure(src: impl Source, stop: &AtomicBool) -> Option<Sound> {
         return None;
     }
     let e = energy.max(1e-12);
+    print.ms = n * 1000 / rate as u64 / channels as u64;
     Some(Sound {
         id,
+        family: 0,
         dynamics: (squares * steps as f64 / sum.max(1e-12).powi(2) - 1.).max(0.).sqrt() as f32,
         width: (side / (2. * e)).sqrt() as f32,
         pulse: (lag.into_iter().fold(0., f64::max) / flux2.max(1e-12)) as f32,
@@ -191,7 +200,7 @@ impl Sound {
     /// Escalas contínuas das medidas por faixa, sem consultar catálogo, caminho ou estilo.
     #[allow(clippy::too_many_arguments)]
     pub fn frame(self, yaw: f32, pitch: f32, zoom: f32, time: f32, levels: [f32; 3], age: f32, ice: f32, low: bool) -> Frame {
-        let mut rng = Random(self.id);
+        let mut rng = Random(if self.family != 0 { self.family } else { self.id });
         let mut r = || rng.next();
         let bass = ramp(0.47, 0.88, self.bass);
         let bright = ramp(0.066, 0.32, self.air);
@@ -210,7 +219,7 @@ impl Sound {
         let sea = 0.37 + 0.235 * wet + 0.085 * fire;
         let snow = (0.06 + 0.35 * space + 0.36 * (1. - power) + 0.24 * relief - 0.45 * fire - 0.25 * movement).clamp(0., 1.);
         let clouds = (0.17 + 0.38 * bright + 0.35 * storm + 0.23 * space - 0.45 * fire + 0.29 * r()).clamp(0., 1.);
-        let aurora = (0.1 + 0.57 * (1. - attacks) + 0.38 * bright + 0.26 * space - 0.54 * fire).clamp(0., 1.);
+        let aurora = ramp(0.79, 0.95, ((self.id >> 10) % 1000) as f32 / 1000.) * (0.1 + 0.57 * (1. - attacks) + 0.38 * bright + 0.26 * space - 0.54 * fire).clamp(0., 1.);
         let ring = ramp(0.47, 0.72, 0.32 * pulse + 0.24 * movement + 0.13 * tone + 0.45 * r());
         let tilt = (r() - 0.5) * 1.72;
         let flatten = 0.13 + 0.45 * r();
@@ -230,14 +239,14 @@ impl Sound {
         v[8] = [ring, 1. + (r() * 3.9).floor(), (r() - 0.5) * 1.3, (r() - 0.5) * 1.36];
         let hue = 0.53 + 0.22 * dark + 0.23 * tone - 0.36 * movement - 0.18 * pulse + 0.16 * space + 0.39 * (r() - 0.5);
         let warm = (fire + attacks * movement * 0.87).min(1.);
-        let mut sky = color(hue, 0.49 + 0.39 * r());
+        let mut sky = color(if hue < 0.43 { 0.055 + 0.14 * hue } else { hue.min(0.635) }, 0.36 + 0.36 * r());
         let amber = color(0.024 + 0.105 * (1. - fire), 0.7 + 0.25 * fire);
         for i in 0..3 {
             sky[i] += warm * (amber[i] - sky[i]);
         }
         v[9] = sky;
-        v[10] = color(0.49 + 0.12 * dark + 0.16 * tone - 0.085 * movement + 0.37 * (r() - 0.5), 0.84);
-        v[11] = color(0.075 + 0.23 * wet - 0.16 * bright + 0.15 * swing + 0.21 * (r() - 0.5), 0.46 + 0.44 * r());
+        v[10] = color(0.49 + 0.05 * dark + 0.045 * tone - 0.03 * movement + 0.136 * (r() - 0.5), 0.84);
+        v[11] = color(0.075 + 0.12 * wet - 0.04 * bright + 0.045 * swing + 0.084 * (r() - 0.5), 0.36 + 0.38 * r());
         let count = (0.1 + 2.5 * dark + 1.6 * fire + 2.2 * relief + 2.3 * r()).floor().min(5.) as usize;
         let phase = 6.28 * r();
         for i in 0..count {
@@ -257,7 +266,7 @@ impl Sound {
 }
 #[test]
 fn continuous_world() {
-    let s = Sound { id: 87, bass: 0.72, air: 0.18, power: 0.35, rhythm: 2.7, change: 0.15, tone: 0.9, dynamics: 0.4, width: 0.24, pulse: 0.52 };
+    let s = Sound { id: 87, family: 0, bass: 0.72, air: 0.18, power: 0.35, rhythm: 2.7, change: 0.15, tone: 0.9, dynamics: 0.4, width: 0.24, pulse: 0.52 };
     let make = |s: Sound| s.frame(0., 0., 1., 0., [0.; 3], 1., 0., false).0;
     let a = make(s);
     assert_eq!(a, make(s));
