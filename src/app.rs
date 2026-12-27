@@ -406,6 +406,8 @@ impl App {
         self.engine.film(from)
     }
     #[cfg(feature = "roteiro")]
+    pub fn ready_world(&self)->bool {self.planet.ready()}
+    #[cfg(feature="roteiro")]
     pub fn still_world(&mut self)->bool {self.planet.still=true;self.planet.ready()}
     #[cfg(feature="roteiro")]
     pub fn test_world(&mut self, phase: u8, clean: bool, low: bool) {
@@ -1500,8 +1502,8 @@ impl App {
     fn poll(&mut self, ctx: &Context) {
         self.covers.begin(ctx);
         self.now = self.engine.now();
-        if self.planet.on || self.planet.active() {
-            self.planet.update(&self.dir, self.local(), &self.now, ctx);
+        if self.planet.on && self.local() && self.page == Page::Now && !self.mini {
+            self.planet.update(&self.now);
         }
         if let Some(e) = self.engine.take_error() {
             self.say(ctx, e)
@@ -1779,7 +1781,6 @@ impl lume::window::App for App {
         }
     }
     fn on_exit(&mut self) {
-        self.planet.save(&self.dir);
         self.lists.retry();
         if self.dirty || self.mute || self.prefs.tray {
             self.save()

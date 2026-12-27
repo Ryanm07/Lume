@@ -1,5 +1,6 @@
 //! Fila e som em uma thread própria: a música troca sozinha mesmo com a janela minimizada.
 use crate::lang::tr;
+use crate::planet::history::{History, Listening};
 use crate::{
     eq::{Eq, Shaper},
     mood::Loud,
@@ -55,6 +56,7 @@ pub enum Cmd {
 
 #[derive(Clone, Default)]
 pub struct Now {
+    pub listening: Listening,
     pub path: Option<PathBuf>,
     pub queue: Arc<Vec<PathBuf>>,
     pub index: usize,
@@ -96,6 +98,8 @@ pub fn decode(p: &Path) -> Result<Decoded, String> {
 
 /// Mede o volume enquanto a música passa e aplica o equalizador, se estiver ligado.
 struct Tap {
+    listening: Listening,
+    interval: u64,
     src: Decoded,
     eq: Shaper,
     loud: Loud,
@@ -111,7 +115,8 @@ struct Tap {
 impl Tap {
     fn new(src: Decoded, loud: Loud, eq: Eq) -> Self {
         let rate = src.sample_rate().get() as f32 * src.channels().get() as f32;
-        Self { src, eq: Shaper::new(eq), loud, deep: 0., top: 0., left: 0, sum: 0., channel: 0, keep: 1. - (-std::f32::consts::TAU * 180. / rate).exp() }
+        let chunk = rate as u64 / 60;
+        Self { listening: Default::default(), interval: chunk * 1_000_000_000 / (rate as u64).max(1), src, eq: Shaper::new(eq), loud, deep: 0., top: 0., left: 0, sum: 0., channel: 0, keep: 1. - (-std::f32::consts::TAU * 180. / rate).exp() }
     }
 }
 impl Iterator for Tap {
@@ -138,6 +143,9 @@ impl Iterator for Tap {
             self.eq.refresh(self.src.sample_rate().get(), self.src.channels().get() as usize)
         }
         self.left = self.left.saturating_sub(1);
+        if self.left == 0 {
+            self.listening.add(self.interval)
+        }
         Some(self.eq.run(x))
     }
 }
@@ -186,6 +194,8 @@ impl Source for Tap {
 }
 
 struct Core {
+    history: History,
+    listening: Listening,
     loud: Loud,
     eq: Eq,
     now: Arc<Mutex<Now>>,
@@ -301,7 +311,12 @@ impl Core {
         if !play {
             player.pause()
         }
-        let tap = Tap::new(src, self.loud.clone(), self.eq.clone());
+        let mut tap = Tap::new(src, self.loud.clone(), self.eq.clone());
+        if !resume {
+            self.listening.retire();
+            self.listening = self.history.start(&path, secs);
+        }
+        tap.listening = self.listening.clone();
         if self.normalize {
             player.append(tap.amplify(self.track_gain))
         } else {
@@ -320,6 +335,7 @@ impl Core {
         self.secs = secs;
         self.started += 1;
         let mut n = self.now.lock().unwrap();
+        n.listening = self.listening.clone();
         n.path = Some(path);
         n.index = self.at;
         #[cfg(feature = "roteiro")]
@@ -499,7 +515,11 @@ impl Core {
             Cmd::Next => self.step(true, false),
             Cmd::Prev => self.step(false, false),
             Cmd::Seek(t) => self.seek(t),
-            Cmd::Finish(done) => self.analysis.finish(done),
+            Cmd::Finish(done) => {
+                self.listening.retire();
+                self.history.finish();
+                self.analysis.finish(done)
+            }
             Cmd::Analyze(paths) => self.analysis.queue(paths),
             Cmd::Normalize(on) => {
                 if self.normalize != on {
@@ -512,7 +532,10 @@ impl Core {
                     self.bus = None;
                     self.out = None;
                     if let Some(playing) = play {
-                        if let Err(e) = self.load(pos, playing, false) {
+                        if let Some(path) = self.order.get(self.at).and_then(|i| self.queue.get(*i)) {
+                            self.track_gain = if on { self.analysis.start(path) } else { 1. }
+                        }
+                        if let Err(e) = self.load(pos, playing, true) {
                             self.now.lock().unwrap().error = Some(e)
                         } else {
                             self.started -= 1;
@@ -621,6 +644,12 @@ impl Core {
 impl Engine {
     /// `mute` serve aos testes: tudo funciona, sem som.
     pub fn new(mute: bool, cache: PathBuf, wake: impl Fn() + Send + Sync + 'static) -> Self {
+        let wake: Wake = Arc::new(wake);
+        #[cfg(feature = "roteiro")]
+        let simulate = std::env::args_os().skip_while(|a| a != "--roteiro").nth(1).is_some_and(|a| a.to_string_lossy().split(';').any(|s| s.starts_with("planeta:")));
+        #[cfg(not(feature = "roteiro"))]
+        let simulate = false;
+        let history = History::new(cache.with_file_name("planetas"), simulate, wake.clone());
         let (tx, rx) = mpsc::channel();
         let now = Arc::new(Mutex::new(Now::default()));
         let seed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos() as u64 | 1;
@@ -636,7 +665,9 @@ impl Engine {
                     loud: level,
                     eq: bands,
                     now: shared,
-                    wake: Arc::new(wake),
+                    wake,
+                    history,
+                    listening: Default::default(),
                     queue: vec![],
                     order: vec![],
                     at: 0,

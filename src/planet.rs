@@ -1,4 +1,5 @@
 //! Assinatura do PCM e evolução local. Nunca depende do nome, das tags ou do volume de saída.
+pub mod history;
 use crate::engine;
 use rodio::Source;
 use serde::{Deserialize, Serialize};

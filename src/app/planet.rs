@@ -1,33 +1,16 @@
 use super::*;
-use lume::planet::{self, Life, Sound};
-use std::sync::atomic::AtomicBool;
+use lume::planet::{Life, Sound};
 
 fn today() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs()
 }
-fn file(dir: &Path, id: u64) -> PathBuf {
-    dir.join("planetas").join(format!("{id:016x}.json"))
-}
-struct Pending(Receiver<Option<(Sound, Life)>>, Arc<AtomicBool>);
-impl Drop for Pending {
-    fn drop(&mut self) {
-        self.1.store(true, Relaxed)
-    }
-}
-
 #[derive(Default)]
 pub(super) struct Planet {
     pub on: bool,
     pub low: bool,
-    path: Option<PathBuf>,
-    pending: Option<Pending>,
+    pending: bool,
     data: Option<(Sound, Life)>,
     started: u64,
-    progress: f32,
-    credited: f32,
-    previous: f32,
-    tick: Option<Instant>,
-    dirty: f32,
     rotation: Vec2,
     zoom: f32,
     time: f32,
@@ -37,107 +20,22 @@ pub(super) struct Planet {
     pub phase: Option<u8>,
     #[cfg(feature = "roteiro")]
     pub clean: bool,
-    #[cfg(feature="roteiro")]
+    #[cfg(feature = "roteiro")]
     pub still: bool,
 }
 impl Planet {
-    fn simulation(&self) -> bool {
-        #[cfg(feature = "roteiro")]
-        {
-            self.phase.is_some()
-        }
-        #[cfg(not(feature = "roteiro"))]
-        {
-            false
-        }
-    }
-    pub fn save(&mut self, dir: &Path) {
-        if !self.simulation()
-            && self.dirty > 0.
-            && let Some((s, l)) = self.data
-            && library::store(&file(dir, s.id), &l).is_ok()
-        {
-            self.dirty = 0.
-        }
-    }
-    pub fn update(&mut self, dir: &Path, local: bool, now: &Now, ctx: &Context) {
-        let path = now.path.as_ref().filter(|_| self.on && local);
-        if path != self.path.as_ref() {
-            self.save(dir);
-            self.pending = None;
-            self.path = path.cloned();
-            self.data = None;
+    pub fn update(&mut self, now: &Now) {
+        if self.started != now.started {
             self.started = now.started;
-            self.progress = 0.;
-            self.credited = 0.;
-            self.tick = None;
-            self.previous = now.pos;
-            self.dirty = 0.;
             self.time = 0.;
             self.levels = [0.; 3];
             self.rotation = Vec2::ZERO;
             self.zoom = 1.;
             self.baseline = 0.;
-            if let Some(p) = path.cloned() {
-                let (tx, rx) = mpsc::channel();
-                let stop = Arc::new(AtomicBool::new(false));
-                self.pending = Some(Pending(rx, stop.clone()));
-                let wake = ctx.clone();
-                let dir = dir.to_owned();
-                let sim = self.simulation();
-                let _ = std::thread::Builder::new().name("planeta".into()).spawn(move || {
-                    use windows::Win32::System::Threading::{GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_LOWEST};
-                    unsafe {
-                        let _ = SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_LOWEST);
-                    }
-                    let result = std::panic::catch_unwind(|| planet::analyze(&p, &stop)).ok().flatten().map(|s| {
-                        let l = if sim { Life::default() } else { library::load(&file(&dir, s.id)).unwrap_or_default() };
-                        (s, l)
-                    });
-                    if tx.send(result).is_ok() {
-                        wake.request_repaint()
-                    }
-                });
-            }
         }
-        if path.is_none() {
-            return;
-        }
-        if let Some(pending) = &self.pending {
-            match pending.0.try_recv() {
-                Ok(x) => {
-                    self.data = x;
-                    self.pending = None;
-                }
-                Err(mpsc::TryRecvError::Disconnected) => self.pending = None,
-                _ => {}
-            }
-        }
-        if self.started != now.started {
-            self.started = now.started;
-            self.progress = 0.;
-            self.credited = 0.;
-            self.previous = now.pos;
-        }
-        let t = Instant::now();
-        let dt = self.tick.replace(t).map_or(0., |v| t.duration_since(v).as_secs_f32());
-        let change = now.pos - self.previous;
-        self.previous = now.pos;
-        if now.playing && !self.simulation() && change > 0. && change <= dt + 0.18 {
-            self.progress += change;
-            let threshold = if now.secs > 0. { (now.secs * 0.65).min(20.) } else { 20. };
-            if self.progress >= threshold
-                && let Some((_, l)) = &mut self.data
-            {
-                let amount = self.progress - self.credited;
-                self.credited = self.progress;
-                l.grow(today(), amount);
-                self.dirty += amount;
-                if self.dirty > 20. {
-                    self.save(dir)
-                }
-            }
-        }
+        let (ready, data) = now.listening.read();
+        self.pending = !ready;
+        self.data = data;
     }
     pub(super) fn scene(&mut self, ui: &mut Ui, q: Rect, loud: &lume::mood::Loud, playing: bool) {
         let response = ui.interact(q, ui.scope_id().with("planet"), Sense::drag());
@@ -149,7 +47,7 @@ impl Planet {
             self.zoom = (self.zoom * (ui.input(|i| i.smooth_scroll_delta.y) * 0.002).exp()).clamp(0.55, 2.6)
         }
         let Some((s, l)) = self.data else {
-            d::centered(ui, q.center().x, q.center().y, q.width(), if self.pending.is_some() { tr("Analisando a música…") } else { tr("Não foi possível criar o planeta.") }, font(16.), hue().text);
+            d::centered(ui, q.center().x, q.center().y, q.width(), if self.pending { tr("Analisando a música…") } else { tr("Não foi possível criar o planeta.") }, font(16.), hue().text);
             return;
         };
         let dt = ui.input(|i| i.unstable_dt).clamp(0.001, 0.08);
@@ -179,8 +77,11 @@ impl Planet {
             Some(3) => (1., 0.46),
             _ => (age, ice),
         };
-        #[cfg(feature="roteiro")]
-        if self.still {self.time=0.;self.levels=[0.;3];}
+        #[cfg(feature = "roteiro")]
+        if self.still {
+            self.time = 0.;
+            self.levels = [0.; 3];
+        }
         let frame = s.frame(self.rotation.x + self.time * 0.048, self.rotation.y - 0.17, self.zoom, self.time, self.levels, age, ice, self.low);
         ui.painter().add(egui::PaintCallback { rect: q, callback: Arc::new(frame) });
     }
@@ -219,9 +120,9 @@ impl App {
         true
     }
 }
+#[cfg(feature = "roteiro")]
 impl Planet {
-    pub fn active(&self) -> bool {
-        self.path.is_some()
+    pub fn ready(&self) -> bool {
+        self.data.is_some()
     }
 }
-#[cfg(feature="roteiro")] impl Planet {pub fn ready(&self)->bool{self.data.is_some()}}
