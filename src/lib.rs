@@ -24,3 +24,4 @@ pub mod updates;
 mod volume;
 pub mod web;
 pub mod window;
+pub mod planet;
