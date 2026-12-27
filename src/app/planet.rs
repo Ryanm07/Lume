@@ -197,11 +197,11 @@ impl App {
         if !self.local() || self.now.path.is_none() {
             return false;
         }
-        let label = tr("Planeta");
-        let width = d::pill_w(ui, label);
         if !self.planet.on {
             return false;
         }
+        let label = tr("Planeta");
+        let width = d::pill_w(ui, label);
 
         self.planet.scene(ui, r(0., 0., w, b), &self.engine.loud, self.now.playing);
 

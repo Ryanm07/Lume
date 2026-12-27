@@ -125,6 +125,7 @@ impl lume::window::App for Play {
             "toca" => self.app.start(&v),
             "teclado" => eprintln!("teclado no Lume: {}", unsafe { windows::Win32::UI::Input::KeyboardAndMouse::GetFocus() }.0 as isize == self.hwnd),
             "janela" => window_photo(self.hwnd, &v),
+            "roda" => raw.events.push(Event::MouseWheel {unit: MouseWheelUnit::Point, delta: vec2(0., nums[0]), phase: TouchPhase::Move, source: MouseWheelSource::Unknown, modifiers: Modifiers::NONE}),
             "mouse" => raw.events.push(Event::PointerMoved(pos2(nums[0], nums[1]))),
             "segura" | "solta" => {
                 let pos = pos2(nums[0], nums[1]);

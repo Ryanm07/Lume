@@ -88,7 +88,7 @@ impl Life {
         if self.last == 0 {
             return 0.;
         }
-        (self.frost + now.saturating_sub(self.last + 7 * 86400) as f32 / (30. * 86400.)).clamp(0., 1.)
+        (self.frost + now.saturating_sub(self.last.saturating_add(7 * 86400)) as f32 / (30. * 86400.)).clamp(0., 1.)
     }
     pub fn grow(&mut self, now: u64, seconds: f32) {
         self.frost = (self.ice(now) - seconds / 120.).max(0.);
@@ -102,6 +102,25 @@ impl Life {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn stable_and_sensitive() {
+        let read = |v: f32| {
+            let src = rodio::buffer::SamplesBuffer::new(1.try_into().unwrap(), 8000.try_into().unwrap(), (0..8000).map(|i| (i as f32 * v).sin()).collect::<Vec<_>>());
+            measure(src, &AtomicBool::new(false)).unwrap()
+        };
+        let deep = read(0.04);
+        assert_eq!(deep, read(0.04));
+        let bright = read(2.);
+        assert_ne!(bright.id, deep.id);
+        assert!(deep.bass > bright.bass && bright.air > deep.air);
+    }
+    #[test]
+    fn cancellation_and_empty() {
+        for n in [0, 16000] {
+            let src = rodio::buffer::SamplesBuffer::new(1.try_into().unwrap(), 8000.try_into().unwrap(), vec![0.; n]);
+            assert!(measure(src, &AtomicBool::new(true)).is_none());
+        }
+    }
     #[test]
     fn seasons() {
         let mut l = Life::default();
