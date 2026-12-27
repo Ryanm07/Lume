@@ -31,6 +31,7 @@ pub enum Repeat {
 #[derive(Clone, Debug)]
 pub enum Cmd {
     Play(Vec<PathBuf>, usize),
+    Neighbor(PathBuf, u64),
     Jump(usize),
     Enqueue(PathBuf, bool),
     Toggle,
@@ -73,6 +74,7 @@ pub struct Now {
     pub track_gain: f32,
     /// Vai parar no fim desta música.
     pub last: bool,
+    pub neighbor_done: u64,
 }
 
 type Wake = Arc<dyn Fn() + Send + Sync>;
@@ -221,6 +223,7 @@ struct Core {
     fade: f32,
     hush: f32,
     last: bool,
+    neighbor: u64,
     /// Faixa em que a mistura já foi avaliada e não coube.
     apart: u64,
     base: f32,
@@ -397,7 +400,7 @@ impl Core {
     fn crossing(&mut self) -> bool {
         let next = if self.at + 1 < self.order.len() { self.at + 1 } else { 0 };
         let more = next > 0 || self.repeat == Repeat::All && self.order.len() > 1;
-        if self.fade <= 0. || self.last || self.old.is_some() || !more || self.repeat == Repeat::One || self.apart == self.started || self.secs < self.fade * 2. + 2. || self.secs - self.pos() > self.fade {
+        if self.neighbor!=0 || self.fade <= 0. || self.last || self.old.is_some() || !more || self.repeat == Repeat::One || self.apart == self.started || self.secs < self.fade * 2. + 2. || self.secs - self.pos() > self.fade {
             return false;
         }
         // Na taxa original, só dá para misturar músicas da mesma taxa.
@@ -462,7 +465,13 @@ impl Core {
             self.old = None
         }
         match cmd {
+            Cmd::Neighbor(path,token) => {
+                self.run(Cmd::Play(vec![path],0));
+                if self.player.is_none(){ self.now.lock().unwrap().neighbor_done=token; }
+                else {self.neighbor=token;}
+            }
             Cmd::Play(q, i) => {
+                self.neighbor=0;
                 if q.is_empty() {
                     return;
                 }
@@ -615,7 +624,11 @@ impl Core {
                 news = true
             } else if self.player.as_ref().is_some_and(|p| p.empty()) {
                 self.old = None;
-                if std::mem::take(&mut self.last) {
+                if self.neighbor!=0 && !self.last {
+                    self.player=None;
+                    self.now.lock().unwrap().neighbor_done=std::mem::take(&mut self.neighbor);
+                } else if std::mem::take(&mut self.last) {
+                    self.neighbor=0;
                     // A pessoa pediu para parar aqui: a próxima fica pronta, em pausa.
                     self.at = (self.at + 1) % self.order.len().max(1);
                     if self.load(0., false, false).is_err() {
@@ -687,6 +700,7 @@ impl Engine {
                     fade: 0.,
                     hush: 1.,
                     last: false,
+                    neighbor: 0,
                     apart: 0,
                     base: 0.,
                     secs: 0.,

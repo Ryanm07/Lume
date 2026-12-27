@@ -59,8 +59,54 @@ float4 belt(float2 q,bool front){
  float3 col=lerp(halo()*.76,float3(1,.88,.67),g*g+rock*.3)*(.19+lighting*(.68+live.z*.24));
  return float4(col*alpha,alpha);
 }
-float4 debris(Quad i):SV_Target{return belt(i.uv,true);}
+// O plano do disco é compartilhado com a projeção das faixas em galaxy.rs.
+// Faixas de poeira absorvem a luz por cima dos braços e do núcleo.
+float3 spiral(Quad i){
+ float2 p=cam.zw+float2(i.uv.x,-i.uv.y);
+ float2 q=rot(p,.24);q.y/=.64;
+ float r=length(q);
+ float3 dustCoord=float3(rot(q,-2.6*r)*3.8,1.73);
+ float broad=fb(dustCoord);
+ float2 st=rot(q,-4.55*r+.54*(broad-.52));
+ float3 u=float3(st.x*13,st.y*29,3);
+ float strand=fb(u+3.2*broad);
+ float silk=fb(u*5+strand*2);
+ float grit=n(u*41);
+ float phi=atan2(st.y,st.x);
+ float phase=2*phi+2.4*(strand-.5)+.8*(silk-.5);
+ float limb=.5+.5*cos(phase);
+ float arm=pow(limb,4)+.46*pow(.5+.5*cos(phase+1.28),9);
+ float farFade=1-smoothstep(.63,1.18,r);
+ float knots=saturate((strand*.5+silk*.3+broad*.2-.24)*2);
+ float brightness=(.19+1.04*arm)*knots*farFade*smoothstep(.025,.32,r);
+ float3 cloud=lerp(float3(.11,.32,.56),float3(.52,.74,.95),saturate(silk*2-.72));
+ cloud=lerp(cloud,float3(.99,.38,.22),smoothstep(.52,.79,broad)*.81);
+ float3 col=float3(.008,.014,.039)+float3(.016,.028,.049)*broad;
+ col+=cloud*brightness*(.59+.86*pow(grit,6));
+ col+=float3(.3,.34,.46)*pow(knots,3)*exp(-2.7*r);
+ col+=float3(1,.53,.28)*exp(-5.4*r)*(.58+.4*strand);
+ col+=float3(1,.75,.48)*exp(-14*r)*1.15+float3(1,.91,.84)*exp(-38*length(p))*1.6;
+ float lane=pow(.5+.5*cos(phase-.81),6)*smoothstep(.29,.69,strand+.52*(silk-.5));
+ col*=1-float3(.79,.86,.93)*lane*farFade*smoothstep(.028,.29,r);
+ col+=float3(.99,.28,.24)*smoothstep(.63,.85,silk)*arm*farFade*.82;
+ col*=lerp(1,.24,smoothstep(2,22,cam.y));
+ // Estrelas de fundo com paralaxe em três planos.
+ [unroll]for(int j=0;j<3;j++){
+   float rate=(j==0?88:j==1?207:397);
+   float2 cell=i.uv*cam.y*rate+cam.zw*float2(1,-1)*rate*(.03+.17*j);
+   float2 id=floor(cell);
+   float pick=hash(id+12);
+   float2 delta=frac(cell)-.15-.7*float2(hash(id+8),hash(id+39));
+   float s=exp(-dot(delta,delta)*(j==0?135:47));
+   col+=lerp(float3(.62,.77,1),float3(1,.88,.75),pick)*s*smoothstep(.934-.24*brightness,1,hash(id+6))*(.26+.88*brightness)*lerp(1,.28,smoothstep(3,15,cam.y));
+ }
+ float grain=hash(floor(i.pos.xy))-.5;
+ return max(0,col*(1+.12*grain)+grain*.013);
+}
+float opacity(){return vegetation.w<0?saturate(-vegetation.w):1;}
+float4 debris(Quad i):SV_Target{return opacity()*belt(i.uv,true);}
 float4 space(Quad i):SV_Target{
+ if(world.y<0)return float4(spiral(i),1);
  float2 q=i.uv;
  float r=length(q), d=max(r-1,0);
  float3 tint=halo();
@@ -76,6 +122,9 @@ float4 space(Quad i):SV_Target{
  float2 delta=frac(cell)-.15-.7*float2(hash(id+8),hash(id+39));
  col+=smoothstep(.925,1,rand)*exp(-dot(delta,delta)*(350-j*135))*(.52-.16*j)*lerp(tint,1,.6);
  }
+ float backdrop=saturate(-vegetation.w-1);
+ if(vegetation.w<0)col*=backdrop;
+ float satellite=0;
  col+=tint*weather.z*(.14+.86*k)*(exp(-d*9)*.32+exp(-d*36)*.56)*(.82+.42*live.x+.48*live.z);
  float2 polar=rot(q,shape.z*.52);
  if(world.y>0 && polar.y>.56){
@@ -96,11 +145,13 @@ float4 space(Quad i):SV_Target{
  center.y*=min(1.,1.19/(moon.z*length(float2(sin(moon.w),.79*cos(moon.w)))));
  float2 delta=(q-center)/(life*moon.y);
  if(dot(delta,delta)<1){
+ satellite=1;
  float3 normal=float3(delta,sqrt(saturate(1-dot(delta,delta))));
  col=(.45+.4*fb(normal*4))*lerp(tint,1,.58)*(.08+.92*saturate(dot(normal,sun())))+tint*.3*pow(1-normal.z,3);
  }}
  float4 band=belt(q,false);
- return float4(col*(1-band.a)+band.rgb,1);
+ float mask=vegetation.w<0?max(satellite,band.a+backdrop*(1-band.a)):1;
+ return opacity()*float4(col*(1-band.a)+band.rgb,mask);
 }
 // Caldeiras vulcânicas e impactos com borda elevada.
 float caldera(float3 p){
@@ -243,5 +294,5 @@ float4 surface(Vertex i):SV_Target{
  col+=lerp(tint,float3(1,.88,.68),.24)*glint*(.34+.66*day);
  col+=tint*live.y*.13*(1-land)*pow(detail,2);
  col=min(col,.72)+.28*(1-exp(-max(col-.72,0)*3.57));
- return float4(pow(max(col,0),.91),1);
+ return opacity()*float4(pow(max(col,0),.91),1);
 }

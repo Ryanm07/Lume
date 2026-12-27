@@ -93,6 +93,12 @@ impl App {
             ctx.input_mut(|i| {
                 i.events.retain(|e| {
                     let Event::Key { key, pressed: true, repeat, modifiers, .. } = e else { return true };
+                    if self.page == Page::Galaxy
+                        && (!modifiers.ctrl && !modifiers.alt || *key == Key::F)
+                        && matches!(key, Key::ArrowLeft | Key::ArrowRight | Key::ArrowUp | Key::ArrowDown | Key::Escape | Key::Enter | Key::Plus | Key::Minus | Key::Equals | Key::Home | Key::F)
+                    {
+                        return true;
+                    }
                     let c = combo(*key, modifiers);
                     let Some((id, _)) = all.iter().find(|a| a.1 == c) else { return true };
                     // Sem Ctrl nem Alt, a tecla é de quem está com o foco.

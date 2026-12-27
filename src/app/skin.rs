@@ -116,7 +116,7 @@ impl App {
             ctx.request_repaint()
         }
     }
-    fn sounding(&self) -> bool {
+    pub(super) fn sounding(&self) -> bool {
         self.external().map_or(self.now.playing, |p| p.playing)
     }
     /// Algo na tela pode se mexer sozinho agora.
@@ -311,7 +311,7 @@ impl App {
         if self.skin.page.as_ref() != Some(&self.page) {
             let first = self.skin.page.replace(self.page.clone()).is_none();
             // O clipe e o login são janelas do Windows: não acompanhariam o movimento.
-            let still = first || self.page == Page::Login || self.page == Page::Now && self.tube && self.web.clip == Clip::On || self.level() == Level::Lean;
+            let still = first || matches!(self.page,Page::Galaxy) || self.planet.on && self.page==Page::Now || self.page == Page::Login || self.page == Page::Now && self.tube && self.web.clip == Clip::On || self.level() == Level::Lean;
             self.skin.since = if still { -9. } else { time }
         }
         let t = if l.turn == Turn::None { 1. } else { ((time - self.skin.since) as f32 * l.speed() / 0.34).min(1.) };
@@ -373,6 +373,7 @@ impl App {
                 Page::Music => self.music(ui, x, w, b),
                 Page::Sheet(l) => self.sheet_page(ui, x, w, b, &l),
                 Page::Login => area = self.login(ui, x, w, b),
+                Page::Galaxy => self.galaxy_page(ui,q),
                 Page::Songs => self.songs(ui, x, w, b),
                 Page::Albums => self.albums(ui, x, w, b),
                 Page::Album(n, a) => self.album(ui, x, w, b, &n, &a),
@@ -405,6 +406,7 @@ impl App {
         d::pane(ui, q, 0, l.own_back() && l.back != Back::Plain);
         let items = [
             (ic::HOME, tr("Início"), Page::Home, 0),
+            ("\u{e734}",tr("Galáxia"), Page::Galaxy, 0),
             (ic::STREAM, "YouTube Music", Page::Music, 0),
             (ic::SONG, tr("Músicas"), Page::Songs, 0),
             (ic::ALBUM, tr("Álbuns"), Page::Albums, 0),
@@ -417,7 +419,7 @@ impl App {
             Menu::Wide | Menu::Right => {
                 d::mark(ui, pos2(q.left() + 24., q.top() + 40.), 26., hue().ember);
                 d::text(ui, q.left() + 60., q.top() + 39., 120., "Lume", title(23.), hue().text);
-                let step = ((q.height() - 220.) / items.len() as f32).clamp(30., 43.);
+                let step = ((q.height() - 220.) / items.len() as f32).clamp(24., 43.);
                 let mut y = q.top() + 82.;
                 for (i, name, page, n) in items {
                     if page == Page::Songs {

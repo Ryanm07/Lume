@@ -23,7 +23,7 @@ pub(super) struct Entry {
     pub tint: Option<[u8; 3]>,
     pub fixed: bool,
     #[serde(skip)]
-    thumb: String,
+    pub thumb: String,
 }
 impl Entry {
     pub fn visual(&self) -> Sound {
@@ -48,7 +48,6 @@ impl Entry {
             pulse: 0.26 + 0.64 * byte(id.rotate_left(4), 16),
         }
     }
-    #[allow(dead_code)]
     pub fn item(&self) -> web::Item {
         web::Item { title: self.title.clone(), artist: self.artist.clone(), video: self.video.clone(), secs: self.secs, thumb: self.thumb.clone(), off: self.off, ..Default::default() }
     }
@@ -113,6 +112,12 @@ impl Atlas {
         let dir = root.join("planetas");
         Self { net: library::load(&dir.join("youtube.json")).unwrap_or_default(), clock: Default::default(), dir, dirty: false, save: Instant::now(), seen: None, start: Instant::now(), version: 0, links: Default::default(), rx: None, check: None, pc: None }
     }
+    pub fn fix_all(&mut self, covers: &Covers) {
+        for e in self.net.values_mut().filter(|e| !e.fixed) {
+            Self::fix(e, covers);
+            self.dirty = true;
+        }
+    }
     pub fn clear(&mut self) {
         self.net.clear();
         self.links.clear();
@@ -174,7 +179,7 @@ impl Atlas {
         }
         self.check = Some((k.into(), lib.version, e.secs.round() as i32));
         self.links.remove(k);
-        let mut matches = lib.all.iter().map(|i| &i.meta).filter(|m| e.confirms(&m.title, &m.artist, m.secs));
+        let mut matches = lib.songs.iter().map(|i| &lib.all[*i].meta).filter(|m| e.confirms(&m.title, &m.artist, m.secs));
         let Some(m) = matches.next() else { return };
         if matches.next().is_some() || self.net.values().filter(|f| f.confirms(&m.title, &m.artist, m.secs)).take(2).count() != 1 {
             return;
@@ -211,7 +216,7 @@ impl App {
                 if a.pc.as_ref().is_none_or(|(n, v, _)| *n != self.now.started || *v != a.version) {
                     let mut found = a.net.values().filter(|e| e.confirms(&m.title, &m.artist, m.secs));
                     let mut key = found.next().map(|e| e.video.clone());
-                    if found.next().is_some() || key.as_ref().is_some_and(|k| self.lib.all.iter().filter(|t| a.net[k].confirms(&t.meta.title, &t.meta.artist, t.meta.secs)).take(2).count() != 1) {
+                    if found.next().is_some() || key.as_ref().is_some_and(|k| self.lib.songs.iter().map(|i| &self.lib.all[*i]).filter(|t| a.net[k].confirms(&t.meta.title, &t.meta.artist, t.meta.secs)).take(2).count() != 1) {
                         key = None
                     }
                     a.pc = Some((self.now.started, a.version, key));
@@ -235,7 +240,11 @@ impl App {
         }
         let Some(e) = a.net.get_mut(k) else { return };
         if due > 0. {
+            let before = e.life.heard;
             e.life.grow(planet::today(), due);
+            if (before / 10.).floor() != (e.life.heard / 10.).floor() {
+                a.version += 1;
+            }
             a.dirty = true;
         }
         if !e.fixed && (e.thumb.is_empty() || self.covers.known_color(&e.thumb).is_some() || a.start.elapsed() > Duration::from_millis(1500)) {

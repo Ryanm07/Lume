@@ -7,13 +7,18 @@ use std::path::PathBuf;
 
 fn main() {
     let mut profile = lume::scan::env_dir("LOCALAPPDATA").join("Lume").join("player");
+    let mut isolated=false;
     let (mut mute, mut quiet, mut open) = (false, false, Vec::<PathBuf>::new());
     #[cfg(feature = "roteiro")]
     let mut script = None;
     let mut args = std::env::args_os().skip(1);
     while let Some(a) = args.next() {
         match a.to_str() {
-            Some("--perfil") => profile = args.next().and_then(|p| std::path::absolute(p).ok()).unwrap_or(profile),
+            Some("--perfil") => {
+                let Some(dir) = args.next().and_then(|p| std::path::absolute(p).ok()) else {return};
+                profile=dir;
+                isolated=true;
+            },
             Some("--mudo") => mute = true,
             Some(lume::system::QUIET) => quiet = true,
             #[cfg(feature = "roteiro")]
@@ -23,7 +28,7 @@ fn main() {
     }
     lume::system::identify();
     // Nos testes mudos várias cópias podem conviver com o Lume da pessoa.
-    if !lume::system::only_one(mute.then_some(profile.as_path()), quiet) {
+    if !lume::system::only_one((mute || isolated).then_some(profile.as_path()), quiet) {
         return;
     }
     let mut window = egui::ViewportBuilder::default().with_title("Lume").with_inner_size([1180., 780.]).with_min_inner_size([860., 580.]).with_icon(icon());

@@ -147,24 +147,31 @@ impl App {
         let width = d::pill_w(ui, label);
 
         self.planet.scene(ui, r(0., 0., w, b), &self.engine.loud, if self.tube { self.web.song.active && self.web.song.playing && !self.web.loading() } else { self.now.playing });
+        let quality = if self.planet.low { tr("Qualidade baixa") } else { tr("Qualidade alta") };
+        let qw = d::pill_w(ui, quality);
+        let left = w - width - 36. - qw;
+        self.planet_photo(ui, left);
         if self.tube {
             d::centered(ui, w * 0.5, b - 22., w - 24., tr("YouTube Music · Visual baseado nos dados da música"), font(13.), Color32::LIGHT_GRAY);
         }
 
         let q = r(w - width - 26., 19., width, 34.);
+        if esc && self.back.last() == Some(&Page::Galaxy) {
+            self.planet.on = false;
+            self.go_back();
+            return true;
+        }
         if d::pill(ui, q, label, true) || esc {
             self.planet.on = false;
             ui.ctx().request_repaint()
         }
-        let quality = if self.planet.low { tr("Qualidade baixa") } else { tr("Qualidade alta") };
-        let qw = d::pill_w(ui, quality);
         let q = r(q.left() - qw - 10., 19., qw, 34.);
         d::fill(ui, q, 17, hue().bg);
         if d::pill(ui, q, quality, false) {
             self.planet.low = !self.planet.low
         }
         let title = self.skin.show.name.clone();
-        d::text(ui, 72., 25., (q.left() - 90.).max(0.), &title, bold(17.), Color32::WHITE);
+        d::text(ui, 72., 25., (left - 135.).max(0.), &title, bold(17.), Color32::WHITE);
         d::fill(ui, r(15., 14., 44., 44.), 22, hue().bg);
         if d::tool(ui, pos2(37., 36.), ic::DOWN, tr("Fechar"), false, true) {
             self.go_back()
@@ -172,7 +179,6 @@ impl App {
         true
     }
 }
-#[cfg(feature = "roteiro")]
 impl Planet {
     pub fn ready(&self) -> bool {
         self.data.is_some()

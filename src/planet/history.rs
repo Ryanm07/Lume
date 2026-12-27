@@ -89,6 +89,8 @@ pub fn cached(dir: &Path, path: &Path, cancel: &AtomicBool) -> Option<Sound> {
         return None;
     }
     let sound = identity::resolve(dir, sound, print);
+    static WRITE: Mutex<()> = Mutex::new(());
+    let _writer = WRITE.lock().unwrap_or_else(|e| e.into_inner());
     let _ = library::store(&cache, &Cache { version: 3, stamp, sound });
     Some(sound)
 }

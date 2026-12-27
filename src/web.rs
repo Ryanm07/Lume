@@ -317,6 +317,8 @@ pub struct Web {
     clean: bool,
     /// Parar quando a música atual acabar.
     pub last: bool,
+    neighbor: u64,
+    pub neighbor_done: u64,
     /// Curva do equalizador, como o player recebe; vazia quando desligado.
     eq: String,
     deaf: bool,
@@ -472,6 +474,7 @@ impl Web {
             tried: HashSet::new(),
             clean: false,
             last: false,
+            neighbor:0, neighbor_done:0,
             eq: String::new(),
             deaf: false,
             #[cfg(feature = "roteiro")]
@@ -653,7 +656,16 @@ impl Web {
         self.queue = Arc::new(list);
         self.go(at)
     }
+    /// Uma faixa da vizinhança não pede uma rádio ao site.
+    pub fn neighbor(&mut self,item:Item,token:u64){
+        self.fresh();
+        self.neighbor=token;
+        self.queue=Arc::new(vec![item]);
+        self.dry=true;
+        self.go(0);
+    }
     fn fresh(&mut self) {
+        self.neighbor=0;
         self.generation += 1;
         self.queue = Default::default();
         self.at = 0;
@@ -772,6 +784,7 @@ impl Web {
         }
     }
     fn advance(&mut self) {
+        if self.neighbor!=0 {return self.stop()}
         if self.queue.is_empty() {
         } else if self.at + 1 < self.queue.len() {
             self.go(self.at + 1)
@@ -786,6 +799,7 @@ impl Web {
         }
     }
     fn stop(&mut self) {
+        if self.neighbor!=0 {self.neighbor_done=std::mem::take(&mut self.neighbor);}
         self.song.playing = false;
         self.expect = None;
         self.hungry = false
@@ -1010,7 +1024,9 @@ impl Web {
             self.asleep = true
         }
         self.song.pos = self.pos();
+        let pending=std::mem::take(&mut self.neighbor);
         self.stop();
+        self.neighbor=pending;
         Self::js(&self.player, "pause()")
     }
     pub fn seek(&mut self, t: f32) {
@@ -1961,8 +1977,10 @@ impl Web {
             self.over = true;
             self.song.pos = self.song.secs;
             if std::mem::take(&mut self.last) {
+                self.neighbor=0;
                 return self.stop();
             }
+            if self.neighbor!=0 {return self.stop()}
             return if self.repeat == Repeat::One {
                 self.song.pos = 0.;
                 self.load(self.loaded.clone(), 0.)
@@ -2057,6 +2075,22 @@ mod tests {
     }
     fn order(w: &Web) -> Vec<&str> {
         w.queue.iter().map(|i| i.video.as_str()).collect()
+    }
+    #[test]
+    fn neighbor_pauses_and_advances_once(){
+        let mut w=web(0);
+        let item=Item{video:"mock".into(),title:"A".into(),..Default::default()};
+        w.neighbor(item.clone(),42);
+        assert_eq!(w.queue.len(),1);
+        assert!(w.asks.is_empty());
+        w.pause();
+        assert_eq!(w.neighbor_done,0);
+        w.advance();
+        assert_eq!(w.neighbor_done,42);
+        w.neighbor(item,43);
+        w.fail("offline");
+        assert_eq!(w.neighbor_done,43);
+        assert!(!w.song.playing);
     }
     #[test]
     fn queue_moves() {

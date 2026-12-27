@@ -7,6 +7,7 @@ mod lists;
 mod live;
 mod planet;
 mod atlas;
+mod galaxy;
 mod settings;
 mod shelf;
 mod skin;
@@ -51,6 +52,7 @@ use std::{
 enum Page {
     Welcome,
     Home,
+    Galaxy,
     Music,
     /// Álbum, artista ou playlist do YouTube Music.
     Sheet(Link),
@@ -153,6 +155,7 @@ pub struct App {
     live: live::Live,
     planet: planet::Planet,
     atlas: atlas::Atlas,
+    galaxy: galaxy::Galaxy,
     skin: skin::Skin,
     edit: editor::Edit,
     /// O clipe cobre quase toda a tela; e o tamanho da janela de antes, se não estava maximizada.
@@ -314,6 +317,7 @@ impl App {
             update_notice: None,
             updates: lume::updates::Updates::new(&dir),
             lists: lists::Lists::new(&dir),
+            galaxy: Default::default(),
             atlas: atlas::Atlas::new(&dir),
             dir,
             prefs,
@@ -350,6 +354,7 @@ impl App {
     pub fn show(&mut self, name: &str) {
         let p = match name {
             "inicio" => Page::Home,
+            "galaxia" => Page::Galaxy,
             "musicas" => Page::Songs,
             "albuns" => Page::Albums,
             "album" => Page::Album(self.lib.albums[0].name.clone(), self.lib.albums[0].artist.clone()),
@@ -516,6 +521,7 @@ impl App {
     }
     /// Volta a barra para o Lume. Com `pause`, o outro player para, para não tocarem juntos.
     fn leave_remote(&mut self, pause: bool) {
+        self.galaxy.cancel_route();
         if std::mem::take(&mut self.tube) && pause {
             self.web.pause()
         }
@@ -582,6 +588,7 @@ impl App {
         }
     }
     fn skip(&mut self, next: bool) {
+        if self.galaxy.in_queue() { return self.skip_neighbor(next); }
         if self.local() { self.engine.send(if next { Cmd::Next } else { Cmd::Prev }) } else { self.act(if next { Act::Next } else { Act::Prev }) }
     }
     fn ask(t: &Track) -> Ask {
@@ -1295,6 +1302,7 @@ impl App {
         a.clicked()
     }
     fn queue(&mut self, ui: &mut Ui, x: f32, w: f32, b: f32) {
+        if self.galaxy.in_queue() { return self.neighbor_queue(ui, x, w, b); }
         if self.tube {
             return self.tube_queue(ui, x, w, b);
         }
@@ -1547,8 +1555,10 @@ impl App {
         // Outros players
         self.web.tick();
         self.observe_worlds(ctx);
+        self.poll_galaxy(ctx);
         while let Ok(c) = self.pressed.try_recv() {
             match c {
+                Cmd::Next | Cmd::Prev if self.galaxy.in_queue() => self.skip(matches!(c,Cmd::Next)),
                 _ if !self.tube => self.engine.send(c),
                 Cmd::Next => self.web.skip(true),
                 Cmd::Prev => self.web.skip(false),
@@ -1727,9 +1737,10 @@ impl lume::window::App for App {
             self.lean_to(&ctx, goal);
             self.dress_up(&ctx);
             self.web.facing = self.page == Page::Now && !self.mini;
-            let now = self.page == Page::Now && !self.mini;
+            let now = matches!(self.page,Page::Now|Page::Galaxy) && !self.mini;
             self.skin.places = look::places(&look(), size, now);
             self.tick_skin(&ctx);
+            if self.clean_photo(ui){return}
             #[cfg(feature="roteiro")]
             if self.planet.clean && (self.local() || self.tube) && self.planet.on {
                 return self.planet.scene(ui, ctx.content_rect(), &self.engine.loud,self.now.playing)
@@ -1789,6 +1800,7 @@ impl lume::window::App for App {
         }
     }
     fn on_exit(&mut self) {
+        self.galaxy.close();
         self.atlas.save();
         self.lists.retry();
         if self.dirty || self.mute || self.prefs.tray {

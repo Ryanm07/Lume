@@ -106,20 +106,22 @@ impl Pipeline {
             c.VSSetShader(&self.quad, None);
             c.PSSetShader(&self.space, None);
             c.Draw(3, 0);
-            c.OMSetRenderTargets(Some(std::slice::from_ref(target)), z);
-            c.VSSetShader(&self.globe, None);
-            c.PSSetShader(&self.surface, None);
-            c.IASetIndexBuffer(&self.grid, DXGI_FORMAT_R32_UINT, 0);
-            let count = 96 * 96 * 12;
-            if p[1][3] > 0.5 {
-                c.DrawIndexed(count * 4, count, 0)
-            } else {
-                c.DrawIndexed(count, 0, 0)
+            if p[1][1] >= 0. {
+                c.OMSetRenderTargets(Some(std::slice::from_ref(target)), z);
+                c.VSSetShader(&self.globe, None);
+                c.PSSetShader(&self.surface, None);
+                c.IASetIndexBuffer(&self.grid, DXGI_FORMAT_R32_UINT, 0);
+                let count = 96 * 96 * 12;
+                if p[1][3] > 0.5 {
+                    c.DrawIndexed(count * 4, count, 0)
+                } else {
+                    c.DrawIndexed(count, 0, 0)
+                }
+                c.OMSetRenderTargets(Some(std::slice::from_ref(target)), None);
+                c.VSSetShader(&self.quad, None);
+                c.PSSetShader(&self.debris, None);
+                c.Draw(3, 0);
             }
-            c.OMSetRenderTargets(Some(std::slice::from_ref(target)), None);
-            c.VSSetShader(&self.quad, None);
-            c.PSSetShader(&self.debris, None);
-            c.Draw(3, 0);
             c.VSSetShaderResources(0, Some(&[None]));
             c.PSSetShaderResources(0, Some(&[None]));
             c.VSSetSamplers(0, Some(&[None]));
