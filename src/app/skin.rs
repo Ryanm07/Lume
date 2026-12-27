@@ -356,7 +356,16 @@ impl App {
         let (x, w, b) = (q.left() + 34., q.width() - 68., q.height());
         let mut area = None;
         if self.page == Page::Now {
-            area = self.now_page(ui, q.width(), b)
+            let offer = !self.planet.on && self.local() && self.now.path.is_some();
+            area = self.now_page(ui, q.width(), b);
+            if offer {
+                let label = tr("Planeta");
+                let width = d::pill_w(ui, label);
+                if d::pill(ui, r(q.width() - width - 26., 19., width, 34.), label, false) {
+                    self.planet.on = true;
+                    ui.ctx().request_repaint()
+                }
+            }
         } else {
             d::glow(ui, self.across(380.), self.tint, 0.3);
             match self.page.clone() {

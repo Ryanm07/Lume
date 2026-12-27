@@ -5,6 +5,7 @@ mod front;
 mod keys;
 mod lists;
 mod live;
+mod planet;
 mod settings;
 mod shelf;
 mod skin;
@@ -149,6 +150,7 @@ pub struct App {
     tint: Color32,
     mute: bool,
     live: live::Live,
+    planet: planet::Planet,
     skin: skin::Skin,
     edit: editor::Edit,
     /// O clipe cobre quase toda a tela; e o tamanho da janela de antes, se não estava maximizada.
@@ -320,6 +322,7 @@ impl App {
             source: None,
             mute,
             live,
+            planet: Default::default(),
         };
         app.apply();
         if app.prefs.startup && !system::startup(true, mute) {
@@ -403,6 +406,14 @@ impl App {
         self.engine.film(from)
     }
     #[cfg(feature = "roteiro")]
+    pub fn test_world(&mut self, phase: u8, clean: bool, low: bool) {
+        self.planet.on = true;
+        self.planet.phase = Some(phase);
+        self.planet.clean = clean;
+        self.planet.low = low;
+        self.show("agora")
+    }
+    #[cfg(feature="roteiro")]
     pub fn describe(&self) -> String {
         let n = self.engine.now();
         format!(
@@ -1344,6 +1355,7 @@ impl App {
         d::glow(ui, r(0., 0., w, b), self.tint, 0.62);
         self.cast(ui.ctx(), skin::Show { art: art.clone(), own: own.clone(), name: name.clone(), who: who.clone() });
         let esc = ui.input(|i| i.key_pressed(Key::Escape)) || std::mem::take(&mut self.esc);
+        if self.planet_page(ui, w, b, esc) { return None; }
         let clip = self.tube && self.web.clip == Clip::On;
         if self.wide && !clip {
             // Entre um clipe e outro a tela continua ampliada.
@@ -1486,6 +1498,9 @@ impl App {
     fn poll(&mut self, ctx: &Context) {
         self.covers.begin(ctx);
         self.now = self.engine.now();
+        if self.planet.on || self.planet.active() {
+            self.planet.update(&self.dir, self.local(), &self.now, ctx);
+        }
         if let Some(e) = self.engine.take_error() {
             self.say(ctx, e)
         }
@@ -1703,6 +1718,10 @@ impl lume::window::App for App {
             let now = self.page == Page::Now && !self.mini;
             self.skin.places = look::places(&look(), size, now);
             self.tick_skin(&ctx);
+            #[cfg(feature="roteiro")]
+            if self.planet.clean && self.local() && self.planet.on {
+                return self.planet.scene(ui, ctx.content_rect(), &self.engine.loud,self.now.playing)
+            }
             self.backdrop(ui, Rect::from_min_size(Pos2::ZERO, size), art.as_ref());
             if self.mini {
                 return self.mini_view(ui, w, h);
@@ -1758,6 +1777,7 @@ impl lume::window::App for App {
         }
     }
     fn on_exit(&mut self) {
+        self.planet.save(&self.dir);
         self.lists.retry();
         if self.dirty || self.mute || self.prefs.tray {
             self.save()

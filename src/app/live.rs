@@ -86,6 +86,7 @@ impl App {
     /// Com a janela minimizada, nada é medido.
     pub(super) fn unseen(&mut self) {
         self.live.meter = None;
+        if self.planet.on {self.live.loud.watch(false)}
         self.web.dim()
     }
     /// Mede a música e acerta as luzes antes de desenhar. `clip`: o clipe está na tela.
@@ -104,9 +105,10 @@ impl App {
         let rest = self.live.rest;
         let calm = level == Level::Lean || rest;
         let moving = playing && own && self.prefs.motion && !calm;
+        let local_planet=self.local() && self.page==Page::Now && !self.mini && self.now.path.is_some();
         let hears = self.hears();
         let l = &mut self.live;
-        l.loud.watch(hears && !self.tube);
+        l.loud.watch((hears || (self.planet.on && local_planet)) && !self.tube);
         if !(moving || hears) || !self.tube {
             l.meter = None
         } else if (check || l.meter.is_none())

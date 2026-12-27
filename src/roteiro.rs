@@ -118,6 +118,7 @@ impl lume::window::App for Play {
             }
             "script" => self.app.web().probe(std::fs::read_to_string(&v).expect("script")),
             "foco" => self.app.web().focus(),
+            "planeta" => self.app.test_world(nums[0] as u8, nums.get(1)==Some(&1.), nums.get(2)==Some(&1.)),
             "pagina" => self.app.show(&v),
             "tema" => self.app.dress(&v),
             "idioma" => self.app.speak(ctx, &v),
