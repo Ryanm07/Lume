@@ -70,6 +70,8 @@ struct Main {
     ctx: Context,
     builder: ViewportBuilder,
     center: bool,
+    /// Começa só com o ícone perto do relógio, se ele estiver ligado.
+    quiet: bool,
     make: Option<Make>,
     proxy: EventLoopProxy<Wake>,
     live: Option<Live>,
@@ -79,7 +81,7 @@ struct Main {
 }
 
 /// Abre a janela e fica nela até fechar.
-pub fn run(builder: ViewportBuilder, center: bool, make: impl FnOnce(&Context) -> Box<dyn App> + 'static) -> Result<(), String> {
+pub fn run(builder: ViewportBuilder, center: bool, quiet: bool, make: impl FnOnce(&Context) -> Box<dyn App> + 'static) -> Result<(), String> {
     let events = EventLoop::<Wake>::with_user_event().build().map_err(|e| e.to_string())?;
     let ctx = Context::default();
     ctx.options_mut(|o| o.max_passes = 2.try_into().unwrap());
@@ -90,7 +92,7 @@ pub fn run(builder: ViewportBuilder, center: bool, make: impl FnOnce(&Context) -
             let _ = p.lock().unwrap().send_event(Wake::Paint(at, r.current_cumulative_pass_nr));
         }
     });
-    let mut main = Main { ctx, builder, center, make: Some(Box::new(make)), proxy, live: None, next: None, born: Instant::now(), error: None };
+    let mut main = Main { ctx, builder, center, quiet, make: Some(Box::new(make)), proxy, live: None, next: None, born: Instant::now(), error: None };
     events.run_app(&mut main).map_err(|e| e.to_string())?;
     main.error.map_or(Ok(()), Err)
 }
@@ -125,7 +127,7 @@ impl Main {
         let tray = Tray::new(hwnd(&window), move |a| {
             let _ = proxy.send_event(Wake::Tray(a));
         });
-        self.live = Some(Live { tray, hidden: false, app, gpu: Some(gpu), state, info, asked: vec![], kept: None, delta: Default::default(), side, shown: false, window });
+        self.live = Some(Live { hidden: self.quiet && app.tray_enabled() && tray.ready(), tray, app, gpu: Some(gpu), state, info, asked: vec![], kept: None, delta: Default::default(), side, shown: false, window });
         self.next = Some(Instant::now());
         Ok(())
     }
@@ -227,7 +229,10 @@ impl Live {
     }
     fn restore(&mut self) {
         self.hidden = false;
-        self.window.set_visible(true);
+        // Sem nenhum quadro ainda, o primeiro é que mostra a janela.
+        if self.shown {
+            self.window.set_visible(true)
+        }
         if self.window.is_minimized() == Some(true) {
             self.window.set_minimized(false)
         }

@@ -21,7 +21,8 @@ pub fn identify() {
 }
 
 /// Falso quando já há um Lume aberto; nesse caso, traz a janela dele para a frente.
-pub fn only_one(test: Option<&Path>) -> bool {
+/// `quiet`: aberto pelo Windows, não mexe na janela que já existe.
+pub fn only_one(test: Option<&Path>, quiet: bool) -> bool {
     use std::hash::{DefaultHasher, Hash, Hasher};
     let mut key = String::from("LumePlayerAberto");
     if let Some(profile) = test {
@@ -32,11 +33,13 @@ pub fn only_one(test: Option<&Path>) -> bool {
     unsafe {
         let m = CreateMutexW(None, false, &HSTRING::from(format!("Local\\{key}")));
         let existing = m.is_ok() && GetLastError() == ERROR_ALREADY_EXISTS;
-        crate::tray::instance(HSTRING::from(key), existing);
+        crate::tray::instance(HSTRING::from(key), existing && !quiet);
         !existing
     }
 }
 
+/// Vai na entrada de início do Windows: com o ícone perto do relógio ligado, o Lume abre sem a janela.
+pub const QUIET: &str = "--escondido";
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 fn set_run(key: &str, name: &str, exe: Option<&Path>) -> bool {
     use std::os::windows::ffi::OsStrExt;
@@ -47,7 +50,7 @@ fn set_run(key: &str, name: &str, exe: Option<&Path>) -> bool {
     let (key, name) = (HSTRING::from(key), HSTRING::from(name));
     unsafe {
         if let Some(path) = exe {
-            let data: Vec<u16> = std::iter::once(34).chain(path.as_os_str().encode_wide()).chain([34, 0]).collect();
+            let data: Vec<u16> = std::iter::once(34).chain(path.as_os_str().encode_wide()).chain([34, 32]).chain(QUIET.encode_utf16()).chain([0]).collect();
             let mut h = HKEY::default();
             if RegCreateKeyW(HKEY_CURRENT_USER, &key, &mut h) != ERROR_SUCCESS {
                 return false;
@@ -85,7 +88,7 @@ mod tests {
         assert!(read().is_none());
         for p in [r"C:\Pasta antiga\Lume.exe", r"D:\Música\Lume.exe"] {
             assert!(set_run(key, &name, Some(Path::new(p))));
-            assert_eq!(read(), Some(format!("\"{p}\"")))
+            assert_eq!(read(), Some(format!("\"{p}\" {QUIET}")))
         }
         assert!(set_run(key, &name, None));
         assert_eq!(read(), None);

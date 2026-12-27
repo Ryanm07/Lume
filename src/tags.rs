@@ -99,7 +99,7 @@ pub(crate) fn replay_gain(path: &Path) -> Option<f32> {
     for (gain, peak) in [(ItemKey::ReplayGainTrackGain, ItemKey::ReplayGainTrackPeak), (ItemKey::ReplayGainAlbumGain, ItemKey::ReplayGainAlbumPeak)] {
         for tag in f.tags() {
             if let Some(db) = tag.get_string(&gain).and_then(replay_number) {
-                return Some(crate::volume::gain(db, tag.get_string(&peak).and_then(replay_number)));
+                return Some(crate::volume::gain(db + crate::volume::REPLAY, tag.get_string(&peak).and_then(replay_number)));
             }
         }
     }

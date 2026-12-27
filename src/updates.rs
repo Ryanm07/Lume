@@ -1,4 +1,4 @@
-//! Uma tentativa por 24 horas, compartilhada pelo botão e pela consulta automática.
+//! O aviso automático tenta uma vez a cada 24 horas. O botão consulta na hora.
 use crate::library;
 use semver::Version;
 use serde::{Deserialize, Serialize};
@@ -66,14 +66,18 @@ impl Updates {
     pub fn request(&mut self) {
         self.manual = true
     }
-    /// Devolve o aviso uma vez. Falhar não produz mensagem nem uma nova tentativa imediata.
+    /// Devolve o aviso uma vez. A consulta automática falha em silêncio; a do botão avisa.
     pub fn poll(&mut self, ctx: &egui::Context, auto: bool) -> Option<String> {
         use crate::lang::{tr, trf};
+        let mut answered = false;
+        let mut failed = false;
         if let Some(rx) = &self.pending {
             match rx.try_recv() {
                 Err(mpsc::TryRecvError::Empty) => return None,
-                other => self.last.version = other.ok().flatten(),
+                Ok(Some(v)) => self.last.version = Some(v),
+                _ => failed = true,
             }
+            answered = true;
             self.pending = None;
             let _ = library::store(&self.file, &self.last);
         }
@@ -82,12 +86,13 @@ impl Updates {
         }
         let now = SystemTime::now().duration_since(UNIX_EPOCH).ok()?.as_secs();
         let left = self.last.wait(now);
-        if left == 0 {
+        // Cliques seguidos aproveitam a resposta que acabou de chegar.
+        let recent = self.last.version.is_some() && left > DAY - 60;
+        if !answered && (left == 0 || self.manual && !recent) {
             // Reserva a tentativa antes de chamar a rede, mesmo se o aplicativo fechar logo depois.
-            self.last = Last { at: now, version: None };
+            self.last.at = now;
             self.announced = false;
-            if library::store(&self.file, &self.last).is_err() {
-                self.manual = false;
+            if library::store(&self.file, &self.last).is_err() && !self.manual {
                 return None;
             }
             let (tx, rx) = mpsc::channel();
@@ -105,6 +110,9 @@ impl Updates {
         let manual = std::mem::take(&mut self.manual);
         if !manual && self.announced {
             return None;
+        }
+        if failed {
+            return manual.then(|| tr("Não deu para consultar agora. Confira a internet e tente de novo.").into());
         }
         self.announced = true;
         if let Some(v) = self.newer() {
@@ -132,7 +140,7 @@ mod tests {
         assert!(latest(&b"oops"[..]).is_none());
     }
     #[test]
-    fn day_includes_manual_and_failed_attempts() {
+    fn once_a_day_and_on_demand() {
         let last = Last { at: 100000, version: None };
         assert_eq!(last.wait(186399), 1);
         assert_eq!(last.wait(186400), 0);
@@ -143,9 +151,16 @@ mod tests {
         u.request();
         assert!(u.poll(&c, false).unwrap().contains("9.0.0-beta"));
         assert!(!u.busy());
-        u.last.version = None;
-        u.request();
-        assert_eq!(u.poll(&c, false), None);
-        assert!(!u.busy())
+        // O botão que falha avisa, e a versão já conhecida continua valendo.
+        for (manual, warns) in [(true, true), (false, false)] {
+            let (tx, rx) = mpsc::channel();
+            u.pending = Some(rx);
+            u.manual = manual;
+            assert_eq!(u.poll(&c, true), None);
+            tx.send(None).unwrap();
+            assert_eq!(u.poll(&c, true).is_some(), warns);
+            assert_eq!(u.newer(), Some("9.0.0-beta"));
+            assert!(!u.busy() && !u.manual)
+        }
     }
 }

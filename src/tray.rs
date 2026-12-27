@@ -124,6 +124,9 @@ impl Tray {
             Self { icon, hooked, visible: false, retry: None }
         }
     }
+    pub fn ready(&self) -> bool {
+        self.hooked
+    }
     pub fn restart(&mut self) {
         self.visible = false;
         self.retry = None

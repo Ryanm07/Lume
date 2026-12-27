@@ -125,6 +125,10 @@ impl Volume {
         std::panic::catch_unwind(|| tags::replay_gain(p)).ok().flatten().unwrap_or(1.)
     }
 }
+/// Nível a que as músicas chegam, em LUFS: perto do que o YouTube usa.
+const TARGET: f64 = -14.;
+/// O ReplayGain é gravado para chegar a -18 LUFS.
+pub(crate) const REPLAY: f64 = TARGET + 18.;
 pub(crate) fn gain(db: f64, peak: Option<f64>) -> f32 {
     if !db.is_finite() {
         return 1.;
@@ -217,7 +221,7 @@ fn measure(src: impl Source, on: &AtomicBool) -> Option<f32> {
     };
     let threshold = -0.691 + 10. * mean(0).log10() - 10.;
     let level = -0.691 + 10. * mean(((threshold + 70.) * 10.).round() as usize).log10();
-    Some(gain(-18. - level, Some(peak)))
+    Some(gain(TARGET - level, Some(peak)))
 }
 
 /// O mixer soma as duas saídas já equalizadas, reamostradas e com o volume de cada
@@ -293,7 +297,7 @@ mod tests {
     fn quiet_loud_and_silence() {
         let run = |amp: f32| measure(source((0..96000).map(|i| amp * (std::f32::consts::TAU * (i / 2) as f32 / 48.).sin()).collect()), &AtomicBool::new(true)).unwrap();
         assert!((run(0.05) / run(0.5) - 10.).abs() < 0.01);
-        assert!((run(0.5) * 0.5 - 0.126).abs() < 0.005);
+        assert!((run(0.5) * 0.5 - 0.2).abs() < 0.005);
         assert_eq!(run(0.), 1.);
         assert_eq!(gain(f64::NAN, None), 1.);
         assert!(gain(15., Some(0.5)) <= 1.78);

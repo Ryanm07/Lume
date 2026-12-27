@@ -651,7 +651,7 @@ impl App {
             self.prefs.updates = !self.prefs.updates;
             self.dirty = true
         }
-        if f.button(tr("Versões do Lume"), tr("O botão usa o resultado do dia se já houve uma consulta."), if self.updates.busy() { tr("Verificando…") } else { tr("Verificar agora") }, false) && !self.updates.busy() {
+        if f.button(tr("Versões do Lume"), tr("Consulta o GitHub na hora, inclusive betas."), if self.updates.busy() { tr("Verificando…") } else { tr("Verificar agora") }, false) && !self.updates.busy() {
             self.updates.request();
             f.ui.ctx().request_repaint()
         }

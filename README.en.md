@@ -27,8 +27,8 @@ The songs, artists and covers in the screenshots are made up.
 - **Local playlists.** In **Playlists**, create, rename or delete a list with confirmation. Add files with the button, drop them onto a list or right-click a song. Drag the handle on the left to reorder tracks. Play in order or shuffle. Removing a track keeps the file on disk.
 - **M3U and M3U8.** Relative paths start at the playlist folder. Exports use UTF-8 and relative paths on the same drive. Older Windows-1252 M3U files are also supported. Missing tracks stay on the list and become available again when the drive returns.
 - **Settings > Sound > Normalize volume.** On by default for local music. Lume reads ReplayGain or analyzes one track at a time at low priority. Results are saved locally and apply on the next play. Peak protection follows equalization and mixing. Turn this off for the 1.2.2 audio path.
-- **Settings > About.** Automatic alerts are off by default. **Check now** and automatic alerts share one check every 24 hours, including beta releases. Lume opens the releases page on request. It never downloads or installs updates.
-- **Settings > Advanced.** **Keep playing when closed** puts Lume in the notification area with playback controls, **Open** and **Exit**. Launching the app again restores the window. **Start with Windows** applies to the current user only. If you move the folder, open Lume at its new location to update the path. Both options are off by default.
+- **Settings > About.** Automatic alerts are off by default. When on, Lume checks once every 24 hours, including beta releases. **Check now** checks right away. Lume opens the releases page on request. It never downloads or installs updates.
+- **Settings > Advanced.** **Keep playing when closed** puts Lume in the notification area with playback controls, **Open** and **Exit**. Launching the app again restores the window. **Start with Windows** applies to the current user only and, with the previous option on, starts without showing the window. If you move the folder, open Lume at its new location to update the path. Both options are off by default.
 
 ## Install
 
