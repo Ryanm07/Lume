@@ -151,7 +151,7 @@ float4 surface(Vertex i):SV_Target{
  float3 normal=normalize(i.normal);
  if(dot(normal,v)<0)normal=-normal;
  float3 L=sun();
- float light=dot(v,L), rim=1-saturate(abs(v.z));
+ float light=dot(v,L);
  float day=smoothstep(-.27,.42,light);
  float3 tint=halo();
  float detail=fb(p*39);
@@ -176,7 +176,11 @@ float4 surface(Vertex i):SV_Target{
  float3 rough=normalize(v+float3(ddx(detail),-ddy(detail),0)*.56);
  float3 N=normalize(lerp(rough,normal,land*.85));
  float diffuse=saturate(dot(N,L)*.93+.1);
- float3 col=base*(.054+day*(.13+diffuse*1.04));
+ // Somente a passagem de fundo desenha a atmosfera. Na malha, a luz
+ // indireta do céu continua multiplicada pela cor e pela rugosidade da rocha.
+ float skylight=saturate(.29+.58*normal.y+.33*normal.z);
+ float3 col=base*(.064+.16*skylight+day*(.075+diffuse*.98));
+ col+=stone*land*.09*skylight*(1-day)*(1-snow);
  float3 plane=normalize(float3(rot(float2(0,sqrt(1-tilt()*tilt())),-orbit.x),tilt()));
  float lightAngle=dot(L,plane);
  if(abs(lightAngle)>.001){
@@ -194,8 +198,9 @@ float4 surface(Vertex i):SV_Target{
  }
  float towns=smoothstep(.42,.74,n(p*16)) * smoothstep(.57,.86,micro)*smoothstep(.0,.012,h)*(1-smoothstep(.03,.15,h));
  col+=float3(1,.62,.19)*towns*age*4*(1-day)*(1-snow);
- float cloud=clouds(p);
- float shadow=world.w>.5?clouds(p+float3(-.019,.022,.007)):cloud;
+ float cover=1-.94*land*smoothstep(.018,.115,h);
+ float cloud=clouds(p)*cover;
+ float shadow=world.w>.5?clouds(p+float3(-.019,.022,.007))*cover:cloud;
  col*=1-shadow*.38;
  float3 mist=lerp(tint*.16,float3(1,.985,.94),day*(.53+.47*diffuse));
  float folds=fb(p*34+clock*.12);
@@ -205,10 +210,9 @@ float4 surface(Vertex i):SV_Target{
  col+=storm*float3(.19,.24,.84)*exp(-abs(h-.015)*88)*(.3+.4*live.x);
  }
  col=lerp(col,mist,cloud*(.54+.36*cloud));
- col+=tint*pow(rim,3.4)*(.13+.41*day+.21*live.y);
- col+=tint*.12*day*rim;
+
  // Acentos locais: luz nas encostas e nas bordas das nuvens, sem pulsar a tela toda.
- float glint=live.z*(.14*land+.28*cloud*(1-cloud)+.12*rim);
+ float glint=live.z*(.14*land+.28*cloud*(1-cloud));
  col+=lerp(tint,float3(1,.88,.68),.24)*glint*(.34+.66*day);
  col+=tint*live.y*.13*(1-land)*pow(detail,2);
  col=min(col,.72)+.28*(1-exp(-max(col-.72,0)*3.57));
